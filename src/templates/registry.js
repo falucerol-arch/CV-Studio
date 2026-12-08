@@ -15,7 +15,7 @@ export const TEMPLATE_REGISTRY = [
   { id:'editorial', name:'Editorial', category:'editorial', engine:'react-html + react-pdf', provider:'cv-studio-local', license:'MIT (original CV Studio)', source:'Diseño original CV Studio', customizable:true },
   { id:'chronological', name:'Cronológico', category:'cronológico', engine:'react-html', provider:'cv-studio-local', license:'MIT (original CV Studio)', source:'Diseño original CV Studio', customizable:true },
   { id:'compact', name:'Compacto', category:'compacto', engine:'react-html', provider:'cv-studio-local', license:'MIT (original CV Studio)', source:'Diseño original CV Studio', customizable:true },
-  { id:'jsonresume-class', name:'JSON Resume · Class', category:'moderno', engine:'react-html', provider:'json-resume', license:'MIT (adaptación original CV Studio)', source:'Compatible con JSON Resume; inspirado en las guías de temas y en jsonresume-theme-class. No se distribuye código externo.', customizable:true },
+  { id:'jsonresume-class', name:'JSON Resume · Class', category:'profesional', engine:'react-html', provider:'json-resume', license:'MIT (adaptación original CV Studio)', source:'Compatible con JSON Resume; inspirado en las guías de temas y en jsonresume-theme-class. No se distribuye código externo.', customizable:true },
 ];
 
 export const TEMPLATE_FILTERS = ['Todas','Moderno','Profesional','Tecnológico','Ejecutivo','Editorial','Cronológico','ATS','Corporativo','Creativo','Elegante','Compacto','Reactive Resume'];

@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb, degrees, pushGraphicsState, popGraphicsState, concatTransformationMatrix } from 'pdf-lib';
 
 const fontMap={Helvetica:StandardFonts.Helvetica,'Helvetica-Bold':StandardFonts.HelveticaBold,'Times-Roman':StandardFonts.TimesRoman,Courier:StandardFonts.Courier};
 const hexRgb=value=>{const hex=(value||'#202020').replace('#','');return rgb(parseInt(hex.slice(0,2),16)/255,parseInt(hex.slice(2,4),16)/255,parseInt(hex.slice(4,6),16)/255)};
@@ -16,7 +16,10 @@ export async function exportPdfProject(project){
     const descriptor=descriptors[index],page=copies[index]?source.addPage(copies[index]):source.addPage([descriptor.width||595,descriptor.height||842]);
     const baseRotation=descriptor.sourcePage===null?0:project.originalRotations?.[descriptor.sourcePage]||0;
     page.setRotation(degrees((baseRotation+(descriptor.rotation||0)+360)%360));
-    const width=page.getWidth(),height=page.getHeight();
+    const rotation=(baseRotation+(descriptor.rotation||0)+360)%360;
+    const crop=page.getCropBox(),width=rotation%180?crop.height:crop.width,height=rotation%180?crop.width:crop.height;
+    const matrices={0:[1,0,0,1,crop.x,crop.y],90:[0,1,-1,0,crop.x+crop.width,crop.y],180:[-1,0,0,-1,crop.x+crop.width,crop.y+crop.height],270:[0,-1,1,0,crop.x,crop.y+crop.height]};
+    page.pushOperators(pushGraphicsState(),concatTransformationMatrix(...matrices[rotation]));
     for(const overlay of descriptor.overlays||[]){
       const x=(overlay.x||0)*width, w=(overlay.w||0)*width;
       const y=height-((overlay.y||0)+(overlay.h||0))*height, h=(overlay.h||0)*height;
@@ -34,6 +37,7 @@ export async function exportPdfProject(project){
         page.drawLine({start:{x,y:y+h/2},end:{x:x+w,y:y+h/2},thickness:overlay.strokeWidth||2,color:hexRgb(overlay.color)});
       }
     }
+    page.pushOperators(popGraphicsState());
   }
   return source.save();
 }

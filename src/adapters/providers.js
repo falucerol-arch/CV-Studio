@@ -1,5 +1,6 @@
 import { toJsonResume, fromJsonResume } from './jsonResume.js';
 import { renderJsonResumeHtml } from './jsonResumeTheme.js';
+import { TEMPLATE_REGISTRY } from '../templates/registry.js';
 
 // Provider boundary: each provider can later bring its own renderer/exporter.
 export const templateProviders = {
@@ -19,5 +20,4 @@ export const templateProviders = {
   },
 };
 
-const reactiveResumeTemplates=['azurill','bronzor','chikorita','ditgar','ditto','gengar','glalie','kakuna','lapras','leafish','meowth','onyx','persian','pikachu','porygon','rhyhorn','scizor','smeargle'];
-export const getTemplateProvider = templateId => templateId === 'jsonresume-class' ? templateProviders['json-resume'] : reactiveResumeTemplates.includes(templateId) ? templateProviders['reactive-resume-adapted'] : templateProviders['cv-studio-local'];
+export const getTemplateProvider = templateId => templateProviders[TEMPLATE_REGISTRY.find(template=>template.id===templateId)?.provider] || templateProviders['cv-studio-local'];

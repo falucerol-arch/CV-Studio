@@ -193,7 +193,7 @@ export async function openPdfDocument(data) {
   // PDF.js may transfer/detach the supplied buffer to its worker. Keep a separate
   // copy so the importer can persist the original bytes after extraction.
   const bytes=data instanceof Uint8Array?data:new Uint8Array(data);
-  return getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
+  return getDocument({data:bytes.slice(),isEvalSupported:false,useSystemFonts:true}).promise;
 }
 
 export async function renderPdfPage(document, pageNumber, canvas, zoom=100, rotation) {
@@ -201,7 +201,7 @@ export async function renderPdfPage(document, pageNumber, canvas, zoom=100, rota
   if(!context)throw new Error('El navegador no pudo crear el lienzo para mostrar el PDF.');
   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
   const task=page.render({canvasContext:context,viewport});
-  return {width:viewport.width,height:viewport.height,promise:task.promise,cancel:()=>task.cancel()};
+  return {width:viewport.width,height:viewport.height,viewport,promise:task.promise,cancel:()=>task.cancel()};
 }
 
 export async function importPdfResume(file) {

@@ -1,15 +1,60 @@
 # CV Studio
 
-Aplicación local de React + Vite para editar CVs en un único modelo, cambiar entre plantillas y exportar a PDF, JSON Resume o HTML autocontenido.
+Aplicación local de React + Vite para editar CVs en un único modelo, cambiar entre plantillas y exportar a PDF, JSON Resume o HTML autocontenido. Incluye proyectos independientes para editar archivos PDF y DOCX.
 
 ## Inicio rápido
 
+Requiere Node.js 22.9 o superior.
+
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Abre la URL local que muestra Vite. Los CV se guardan en LocalStorage del navegador.
+Abre la URL local que muestra Vite. Los CV se guardan en LocalStorage; los proyectos PDF/DOCX y los originales de referencia se guardan en IndexedDB.
+
+## Importar y editar currículum existente
+
+En **Inicio**, **Mis CV** o **Documentos**, pulsa **Importar currículum existente**. Selecciona o arrastra un PDF, DOCX o DOC (máximo 30 MB y 30 páginas). Se crea un proyecto independiente; no necesitas elegir una plantilla.
+
+- **PDF con texto:** PDF.js extrae texto, posiciones, tamaños, colores, imágenes y formas compatibles. Cada elemento se puede seleccionar, mover, redimensionar, editar o eliminar. El PDF exportado se genera de nuevo con texto seleccionable: el texto digital sustituido no permanece oculto debajo.
+- **PDF escaneado:** Tesseract reconoce español e inglés localmente. Los modelos y WASM se sirven desde `ocr/` en el mismo sitio, bajo demanda; no se utiliza un servicio de OCR externo. Se activa en páginas sin texto; para documentos mixtos puedes forzarlo en todas las páginas.
+- **DOCX y DOC:** LibreOffice convierte temporalmente Word a PDF en el backend; después se aplica la misma extracción editable. No se importa HTML proporcionado por el documento.
+- **Secciones:** detección por encabezados de datos personales, perfil, experiencia, formación, habilidades, certificaciones, idiomas y referencias. Las imágenes se marcan como candidatas a fotografía, sin reconocimiento facial. Puedes corregir la asignación, agregar secciones, eliminarlas y cambiar su orden.
+- **Edición:** doble clic o Enter sobre un texto; panel de contenido y diseño, controles de movimiento/tamaño, deshacer y vista del original. La superficie editable refleja los cambios inmediatamente. «Ajustar altura» ayuda cuando un texto nuevo ocupa más líneas.
+- **Descarga:** PDF con texto seleccionable o Word `.docx` con cuadros de texto, imágenes y formas posicionadas. El Word exportado se ha comprobado reabriéndolo en LibreOffice; otros procesadores pueden interpretar de forma diferente los cuadros de texto VML.
+- **Continuar después:** autoguardado en IndexedDB y reapertura desde Documentos, incluyendo los bytes originales y el modelo editable. Borrar los datos del sitio elimina estos proyectos; no hay sincronización entre dispositivos.
+
+### Backend Word
+
+Instala **LibreOffice Writer** y ejecuta en terminales separadas:
+
+```sh
+# Debian/Ubuntu
+sudo apt-get install libreoffice-writer
+npm run dev:api
+npm run dev
+```
+
+La importación PDF/OCR funciona sin backend. Para Word, Vite reenvía `/api/documents/convert` al puerto 4174. En GitHub Pages se necesita alojar la API aparte y configurar al compilar `VITE_DOCUMENT_API_URL=https://api.example.com`; `FRONTEND_URL` en el backend debe coincidir con el origen del frontend.
+
+| Variable opcional | Uso |
+|---|---|
+| `LIBREOFFICE_PATH` | Ejecutable de LibreOffice; por defecto `libreoffice`. |
+| `DOCUMENT_TMP_DIR` | Directorio temporal privado del servicio; por defecto el temporal del sistema. Debe existir y ser escribible por el usuario del backend. |
+| `VITE_DOCUMENT_API_URL` | URL pública del backend de conversión, sin secretos. |
+
+Los documentos Word se transmiten al backend elegido; la interfaz lo indica antes de subirlos. Se usan perfiles y directorios temporales únicos, permisos privados, macros deshabilitadas, un límite de dos conversiones simultáneas, 12 solicitudes/minuto por IP y 45 segundos por conversión. Se eliminan los archivos temporales al terminar, incluso cuando la conversión falla. Un cierre forzoso del proceso puede dejar temporales; configura su limpieza en el servicio. No se registran textos ni nombres originales en el backend.
+
+Se validan firmas, tamaño, estructura ZIP/XML, expansión de DOCX y relaciones externas activas. Para un backend público, ejecuta el conversor con un usuario sin privilegios, sin acceso a archivos privados y con aislamiento de red/proceso y límites de memoria del contenedor: LibreOffice procesa documentos binarios no confiables y el perfil de configuración no constituye un sandbox. Usa HTTPS para la transmisión.
+
+### Fidelidad y límites
+
+El proyecto separa `content`, `layout`, `assets` y `sections` (`schemaVersion: 1`). No se completa ni inventa información. La clasificación es heurística; no es un analizador semántico de historial laboral.
+
+Se conservan posiciones, columnas y orden cuando son extraíbles. Las fuentes se sustituyen por familias compatibles; no se garantiza identidad tipográfica. Máscaras, degradados, recortes, ligaduras, tablas complejas, encabezados y objetos Word pueden necesitar ajustes. Los avisos del proyecto explican estas aproximaciones y permiten comparar con el original. Reorganizar secciones mueve sus elementos; en columnas de distinto tamaño conviene revisar solapamientos.
+
+En escaneos se sustituye el texto reconocido por elementos editables y se conserva un fondo residual gráfico; se separan regiones de imagen detectables. Los trazos o textos que el OCR no reconoce pueden quedar en ese fondo y no se vuelven editables automáticamente. **No es una herramienta de redacción segura.** Revisa nombres, fechas, caracteres y fotografías antes de exportar. La precisión depende de la resolución, orientación e idioma. Los símbolos o escrituras sin fuente compatible generan un error explícito en la exportación PDF en lugar de perderse silenciosamente.
 
 ## Publicar en GitHub Pages
 
@@ -34,6 +79,15 @@ npm test
 npm run build
 ```
 
+Las pruebas de conversión necesitan LibreOffice Writer instalado. Pruebas de navegador (Chromium, vistas de 360, 768 y 1440 px):
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+Las pruebas E2E compilan primero, arrancan el backend y verifican la aplicación bajo `/CV-Studio/`, la misma base de GitHub Pages. Cubren creación, persistencia, descarga, edición de documentos e importación de PDF con una/dos columnas, DOCX, DOC binario y un PDF escaneado con OCR real local. `npm test` incluye validación de archivos, guardado, exportación, reapertura Word mediante LibreOffice y API Canva con respuestas simuladas. El despliegue se realiza después de superar ambas suites.
+
 ## Canva Connect opcional
 
 Canva necesita credenciales de una integración creada en Canva Developers. Copia `.env.example` a `.env`, completa `CANVA_CLIENT_ID` y `CANVA_CLIENT_SECRET`, y registra la URL de redirección indicada en el archivo de entorno. En dos terminales ejecuta:
@@ -43,7 +97,48 @@ npm run dev:api
 npm run dev
 ```
 
-El backend guarda temporalmente los tokens en memoria y está pensado para una instancia de desarrollo de un solo usuario. En producción se debe asociar cada token a la sesión autenticada de su propietario y almacenarlo cifrado. El secreto de Canva nunca debe exponerse mediante variables `VITE_*`. El usuario otorga acceso OAuth antes de que CV Studio liste diseños de su cuenta.
+El backend aísla los tokens por sesión de navegador mediante cookies HttpOnly. Las sesiones duran 8 horas, permanecen en memoria y se pierden al reiniciar el proceso. OAuth utiliza PKCE y estado de un solo uso con caducidad de 10 minutos. Las operaciones POST requieren protección CSRF. Incluye límites de peticiones/cuerpo, tiempos de espera y renovación de tokens serializada.
+
+Configuración opcional, sin cambiar las credenciales existentes:
+
+| Variable | Uso |
+|---|---|
+| `API_HOST` | Dirección de escucha; por defecto `127.0.0.1`. Para contenedores puede configurarse `0.0.0.0`. |
+| `API_PORT` | Puerto del backend; por defecto `4174`. El proxy de Vite usa ese puerto predeterminado. |
+| `FRONTEND_URL` | URL completa del frontend, incluida `/CV-Studio/` si corresponde. Determina el origen CORS permitido y el retorno de OAuth. |
+| `CANVA_REDIRECT_URI` | Callback registrado en Canva; debe apuntar al backend. |
+| `VITE_CANVA_API_URL` | Origen público del backend, por ejemplo `https://api.example.com`, cuando se aloja separado. Se configura al compilar el frontend; no contiene secretos. |
+
+En producción usa HTTPS. Se recomienda servir la API con un proxy bajo el mismo sitio: los navegadores pueden bloquear cookies de terceros si el frontend y la API tienen dominios distintos, aun con `SameSite=None; Secure`. La sesión actual es de un navegador; no es una cuenta de usuario ni permite sincronizar dispositivos. Para varias instancias del backend hace falta un almacén de sesiones compartido y tokens cifrados en reposo.
+
+El secreto de Canva nunca debe exponerse mediante variables `VITE_*`. La conexión real requiere la autorización del propietario de la cuenta. Las pruebas automatizadas usan una API simulada y no acceden a credenciales.
+
+## Almacenamiento y edición
+
+- Los documentos se guardan en este navegador, sin sincronización en la nube. Borrar los datos del sitio también los elimina. Exporta JSON para respaldar los CV; las insignias y el estado de los estudios se conservan al reimportar.
+- Los errores de cuota o almacenamiento bloqueado se muestran explícitamente. Los datos locales corruptos se conservan sin sobrescribirlos.
+- El HTML de Word se sanea antes de mostrarse, pegarse y guardar cambios. Su conversión a DOCX sigue siendo una reconstrucción de contenido: no conserva necesariamente todos los elementos complejos del original.
+- PDF original: las correcciones son capas visuales. Cubrir texto **no elimina el contenido interno** y no equivale a una redacción segura.
+- Importación de proyectos: PDF hasta 30 MB y DOCX hasta 15 MB. Los límites no garantizan que cualquier documento complejo pueda procesarse en un dispositivo con poca memoria.
+
+## PDF, plantillas y rendimiento
+
+El motor PDF se carga cuando se solicita una vista previa, comparación o descarga; no se regenera por cada tecla. La vista previa PDF muestra la paginación real y la descarga reutiliza el resultado mientras el CV no cambie.
+
+La plantilla ATS conserva texto seleccionable y una sola columna incluso si se aplicó una personalización anterior con columnas. Esto facilita la lectura automatizada, sin garantizar un resultado particular en todos los sistemas ATS. Las tipografías PDF utilizan equivalencias estándar (por ejemplo, Arial → Helvetica).
+
+## Organización
+
+- `src/App.jsx`: composición principal, formularios y modelo del CV.
+- `src/components/`: editores de documentos, acciones PDF, conexión Canva y diálogos reutilizables.
+- `src/hooks/`: persistencia de colecciones, autoguardado de proyectos y foco de diálogos.
+- `src/lib/`: saneamiento HTML y cola de guardado.
+- `src/adapters/`: JSON Resume, PDF, IndexedDB y cliente Canva.
+- `src/features/importedResume/`: modelo contenido/diseño, validación, extracción, OCR, editor y exportación del currículum importado.
+- `src/templates/`: registro de proveedores y diseños HTML/PDF.
+- `server/canvaServer.js`: API testeable; `server/index.js`: arranque del proceso.
+- `server/documentConversion.js`: conversión temporal Word; `server/apiServer.js`: composición de ambas APIs.
+- `e2e/`: pruebas de navegador sobre la compilación de producción.
 
 ## Dependencias directas revisadas
 
@@ -51,6 +146,12 @@ El backend guarda temporalmente los tokens en memoria y está pensado para una i
 |---|---|
 | `react`, `react-dom` | MIT |
 | `@react-pdf/renderer` | MIT |
+| `pdf-lib`, `docx`, `dompurify` | MIT; DOMPurify también permite MPL-2.0 |
+| `pdfjs-dist` | Apache-2.0 |
+| `mammoth` | BSD-2-Clause |
+| `tesseract.js`, `@tesseract.js-data/eng`, `@tesseract.js-data/spa` | Apache-2.0 |
+| `fflate`, `@pdf-lib/fontkit`, `vite-plugin-static-copy` | MIT |
+| `@fontsource/noto-sans` | SIL Open Font License 1.1 |
 | `lucide-react` | ISC |
 | `vite`, `@vitejs/plugin-react`, `tailwindcss`, `postcss`, `autoprefixer` | MIT |
 

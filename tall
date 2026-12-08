@@ -1,0 +1,22 @@
+ .github/workflows/deploy.yml               |   13 [32m+[m[31m-[m
+ .gitignore                                 |    2 [32m+[m
+ README.md                                  |  109 [32m++++[m[31m-[m
+ package-lock.json                          | 1706 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++[m[31m--------------[m
+ package.json                               |   23 [32m+[m[31m-[m
+ server/index.js                            |   73 [32m+[m[31m--[m
+ src/App.jsx                                |  121 [32m+++[m[31m--[m
+ src/adapters/documentProjects.js           |    6 [32m+[m[31m-[m
+ src/adapters/jsonResume.js                 |   47 [32m+[m[31m-[m
+ src/adapters/jsonResume.test.js            |   14 [32m+[m
+ src/adapters/pdfEditing.js                 |    8 [32m+[m[31m-[m
+ src/adapters/pdfEditing.test.js            |   16 [32m+[m
+ src/adapters/pdfImportCore.js              |    4 [32m+[m[31m-[m
+ src/adapters/providers.js                  |    4 [32m+[m[31m-[m
+ src/components/DocxDocumentEditor.jsx      |   42 [32m+[m[31m-[m
+ src/components/PdfDocumentEditor.jsx       |  108 [32m++++[m[31m-[m
+ src/main.jsx                               |    5 [32m+[m[31m-[m
+ src/templates/ResumeLayouts.jsx            |    2 [32m+[m[31m-[m
+ src/templates/pdfTemplateRendering.test.js |   25 [32m+[m[31m-[m
+ src/templates/registry.js                  |    2 [32m+[m[31m-[m
+ vite.config.js                             |   12 [32m+[m[31m-[m
+ 21 files changed, 1845 insertions(+), 497 deletions(-)

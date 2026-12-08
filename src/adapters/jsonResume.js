@@ -19,6 +19,8 @@ export function toJsonResume(cv) {
       additional: cv.additional || '',
       volunteering: list(cv.volunteering),
       projects: list(cv.projects).map(x => ({ ...x })),
+      badges: list(cv.badges).map(x => ({ ...x })),
+      education: list(cv.education).map(x => ({ ...x })),
     },
   };
   return {
@@ -45,7 +47,8 @@ export function toJsonResume(cv) {
 }
 
 export function fromJsonResume(resume) {
-  if (!resume || typeof resume !== 'object' || Array.isArray(resume)) throw new Error('El archivo debe contener un objeto JSON Resume.');
+  const errors = validateJsonResume(resume);
+  if (errors.length) throw new Error(errors.join(' '));
   const b = resume.basics || {};
   const cvCustom = resume.custom?.cvStudio || {};
   const profile = name => (b.profiles || []).find(x => (x.network || '').toLowerCase() === name.toLowerCase())?.url || '';
@@ -55,13 +58,14 @@ export function fromJsonResume(resume) {
     customization: cvCustom.customization || {},
     personal: { name: b.name || '', role: b.label || '', email: b.email || '', phone: b.phone || '', address: b.location?.address || '', location: b.location?.city || b.location?.region || '', linkedin: profile('LinkedIn'), github: profile('GitHub'), website: b.url || '', summary: b.summary || '', photo: cvCustom.photoOriginal || b.image || '', photoCrop: cvCustom.photoCrop || '', photoShape: cvCustom.photoShape || 'circle' },
     experience: list(resume.work).map(x => ({ id:itemId(), company:x.name || '', position:x.position || '', start:x.startDate || '', end:x.endDate || '', current:!x.endDate && !!x.startDate, description:x.summary || '', achievements:list(x.highlights).join('\n') })),
-    education: list(resume.education).map(x => ({ id:itemId(), institution:x.institution || '', degree:x.studyType || x.area || '', start:x.startDate || '', end:x.endDate || '', status:x.endDate ? 'Graduado' : '', description:list(x.courses).join(', ') })),
-    skills: cvCustom.skills || { technical:[], soft:[], tools:[] },
+    education: cvCustom.education?.map(x=>({...x,id:typeof x.id==='string'?x.id:itemId()})) || list(resume.education).map(x => ({ id:itemId(), institution:x.institution || '', degree:x.studyType || x.area || '', start:x.startDate || '', end:x.endDate || '', status:x.endDate ? 'Graduado' : '', description:list(x.courses).join(', ') })),
+    skills: { technical:[], soft:[], tools:[], ...cvCustom.skills },
+    badges: list(cvCustom.badges).map(x=>({...x,id:typeof x.id==='string'?x.id:itemId()})),
     certifications: list(resume.certificates).map(x => ({ id:itemId(), name:x.name || '', issuer:x.issuer || '', date:x.date || '', url:x.url || '' })),
     languages: list(resume.languages).map(x => ({ id:itemId(), name:x.language || '', level:x.fluency || '' })),
-    projects: cvCustom.projects || list(resume.projects).map(x => ({ id:itemId(), name:x.name || '', description:x.description || x.summary || '', technologies:list(x.keywords).join(', '), url:x.url || '', results:list(x.highlights).join('\n') })),
+    projects: cvCustom.projects?.map(x=>({...x,id:typeof x.id==='string'?x.id:itemId()})) || list(resume.projects).map(x => ({ id:itemId(), name:x.name || '', description:x.description || x.summary || '', technologies:list(x.keywords).join(', '), url:x.url || '', results:list(x.highlights).join('\n') })),
     awards: list(resume.awards).map(x => ({ id:itemId(), name:x.title || '', organization:x.awarder || '', description:x.summary || '' })),
-    volunteering: cvCustom.volunteering || list(resume.volunteer).map(x => ({ id:itemId(), name:x.position || '', organization:x.organization || '', description:x.summary || '' })),
+    volunteering: cvCustom.volunteering?.map(x=>({...x,id:typeof x.id==='string'?x.id:itemId()})) || list(resume.volunteer).map(x => ({ id:itemId(), name:x.position || '', organization:x.organization || '', description:x.summary || '' })),
     references: list(resume.references).map(x => ({ id:itemId(), name:x.name || '', organization:x.organization || '', description:x.relationship || '', contact:x.reference || '' })),
     additional: cvCustom.additional || '',
   };
@@ -79,7 +83,38 @@ export function validateJsonResume(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return ['La raíz del documento debe ser un objeto JSON.'];
   for (const key of ['work','education','skills','certificates','languages','projects','awards','volunteer','references']) {
     if (value[key] !== undefined && !Array.isArray(value[key])) errors.push(`"${key}" debe ser una lista según JSON Resume.`);
+    else if (value[key]?.some(item => !item || typeof item !== 'object' || Array.isArray(item))) errors.push(`"${key}" contiene elementos no válidos.`);
   }
-  if (value.basics !== undefined && (typeof value.basics !== 'object' || Array.isArray(value.basics))) errors.push('"basics" debe ser un objeto.');
+  if (value.basics !== undefined && (!value.basics || typeof value.basics !== 'object' || Array.isArray(value.basics))) errors.push('"basics" debe ser un objeto.');
+  const object = item => item && typeof item === 'object' && !Array.isArray(item);
+  if (value.basics?.profiles !== undefined && (!Array.isArray(value.basics.profiles) || value.basics.profiles.some(item => !object(item) || (item.network !== undefined && typeof item.network !== 'string')))) errors.push('Los perfiles de contacto no son válidos.');
+  if (value.basics?.location !== undefined && !object(value.basics.location)) errors.push('La ubicación debe ser un objeto.');
+  const custom = value.custom?.cvStudio;
+  if (value.custom !== undefined && !object(value.custom)) errors.push('La extensión custom debe ser un objeto.');
+  if (custom !== undefined && !object(custom)) errors.push('La extensión cvStudio debe ser un objeto.');
+  for (const key of ['projects','volunteering','badges','education']) {
+    if (custom?.[key] !== undefined && (!Array.isArray(custom[key]) || custom[key].some(item => !object(item)))) errors.push(`La extensión "${key}" no es válida.`);
+  }
+  if (custom?.skills !== undefined && (!object(custom.skills) || ['technical','soft','tools'].some(key => custom.skills[key] !== undefined && (!Array.isArray(custom.skills[key]) || custom.skills[key].some(item => typeof item !== 'string'))))) errors.push('Las habilidades de CV Studio deben contener listas de texto.');
+  const design=custom?.customization;
+  if(design!==undefined){
+    if(!object(design))errors.push('La personalización debe ser un objeto.');
+    else {
+      for(const key of ['color','secondaryColor'])if(design[key]!==undefined&&(typeof design[key]!=='string'||!/^#[0-9a-f]{6}$/i.test(design[key])))errors.push(`El color "${key}" no es válido.`);
+      for(const key of ['font','pageSize','sidebarSide'])if(design[key]!==undefined&&typeof design[key]!=='string')errors.push(`"${key}" debe ser texto.`);
+      for(const [key,min,max] of [['fontSize',50,200],['margin',0,100],['sectionGap',0,100],['sidebarWidth',10,60]])if(design[key]!==undefined&&(!Number.isFinite(design[key])||design[key]<min||design[key]>max))errors.push(`"${key}" está fuera del rango permitido.`);
+      if(design.layout!==undefined&&(!object(design.layout)||Object.values(design.layout).some(zone=>!['side','main'].includes(zone))))errors.push('La distribución de columnas no es válida.');
+      if(design.layoutOrder!==undefined&&(!object(design.layoutOrder)||Object.values(design.layoutOrder).some(order=>!Array.isArray(order)||order.some(key=>typeof key!=='string'))))errors.push('El orden de las secciones no es válido.');
+    }
+  }
+  // Fields consumed as strings by the editor must never contain nested objects.
+  const textFields = ['name','label','image','email','phone','url','summary','address','city','region','network','position','startDate','endDate','studyType','area','institution','issuer','date','language','fluency','description','title','awarder','organization','reference','relationship','contact','technologies','results','company','degree','start','end','status','achievements','additional','template','photoOriginal','photoCrop','photoShape'];
+  const records = [value.basics, value.basics?.location, ...(Array.isArray(value.basics?.profiles) ? value.basics.profiles : []), custom,
+    ...['work','education','skills','certificates','languages','projects','awards','volunteer','references'].flatMap(key => list(value[key])),
+    ...['projects','volunteering','badges','education'].flatMap(key => list(custom?.[key]))];
+  for (const record of records.filter(object)) {
+    if (textFields.some(key => record[key] !== undefined && typeof record[key] !== 'string')) errors.push('Los campos de texto deben contener cadenas de texto.');
+    for (const key of ['keywords','highlights','courses']) if (record[key] !== undefined && (!Array.isArray(record[key]) || record[key].some(item => typeof item !== 'string'))) errors.push(`"${key}" debe ser una lista de texto.`);
+  }
   return errors;
 }

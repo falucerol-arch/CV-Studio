@@ -44,7 +44,7 @@ export function EditorialLayout({blocks,ordered,zoneProps,zoneOf,thumbnail=false
     <div className="editorial-columns">
       <aside className="editorial-margin" {...zoneProps('side')}>{side}</aside>
       <main className="editorial-story" {...zoneProps('main')}>
-        {main.length?main:side}
+        {main}
       </main>
     </div>
   </div>;

@@ -49,3 +49,19 @@ test('guarda y recupera el proyecto editable en IndexedDB sin perder el original
   assert.deepEqual(new Uint8Array(reloaded.sourceBytes),new Uint8Array(project.sourceBytes));
   assert.deepEqual(await pageTexts(await exportPdfProject(reloaded)),['','Persistent original']);
 });
+
+test('overlay positions follow the visible page at all right-angle rotations',async()=>{
+  for(const rotation of [0,90,180,270]){
+    const project=projectFrom(await sourcePdf(['Original']),['Original']);
+    project.pages[0].rotation=rotation;
+    project.pages[0].overlays=[{type:'text',text:'Position marker',x:.1,y:.2,w:.6,h:.1,fontSize:12}];
+    const document=await openPdfDocument(await exportPdfProject(project)),page=await document.getPage(1);
+    const viewport=page.getViewport({scale:1});
+    const item=(await page.getTextContent()).items.find(item=>item.str==='Position marker');
+    assert.ok(item,`marker missing at ${rotation}`);
+    const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
+    assert.ok(Math.abs(x/viewport.width-.1)<.01,`x at ${rotation}: ${x}`);
+    assert.ok(Math.abs(y/viewport.height-.285)<.01,`y at ${rotation}: ${y}`);
+    await document.destroy();
+  }
+});

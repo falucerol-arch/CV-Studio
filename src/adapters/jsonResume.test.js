@@ -36,3 +36,17 @@ test('renders safe standalone HTML from JSON Resume data', () => {
   assert.match(html,/<!doctype html>/i);
   assert.doesNotMatch(html,/<script|https?:\/\//i);
 });
+
+test('round trip preserves badges and education status', () => {
+  const source={personal:{name:'Ada'},badges:[{id:'badge',name:'Cloud',image:'data:image/png;base64,AAAA',url:'https://example.com'}],education:[{id:'edu',degree:'Engineering',status:'En curso',description:'Especialidad'}]};
+  const imported=fromJsonResume(toJsonResume(source));
+  assert.deepEqual(imported.badges,source.badges);
+  assert.deepEqual(imported.education,source.education);
+});
+
+test('rejects malformed nested imports before rendering the editor', () => {
+  for(const invalid of [{work:[null]},{basics:{name:{}}},{basics:{profiles:{}}},{custom:{cvStudio:{skills:{technical:'bad'}}}},{projects:[{keywords:[{}]}]},{custom:{cvStudio:{customization:{layoutOrder:{side:9}}}}},{custom:{cvStudio:{customization:{color:{}}}}}]){
+    assert.ok(validateJsonResume(invalid).length);
+    assert.throws(()=>fromJsonResume(invalid));
+  }
+});
