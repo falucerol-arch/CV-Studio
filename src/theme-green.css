@@ -1,0 +1,416 @@
+/*
+ * CV-Studio shared chrome tokens.
+ * Keep resume-paper/document content independent: this file only styles the
+ * application shell and its controls.
+ */
+:root {
+  --cv-bg: #F5F3EE;
+  --cv-surface: #FFFDF9;
+  --cv-panel: #E7E2D8;
+  --cv-text: #2F342F;
+  --cv-muted: #5E655E;
+  --cv-border: #D8D2C7;
+  --cv-sage: #6F8F72;
+  --cv-brand: #496B4E;
+  --cv-on-brand: #FFFFFF;
+  --cv-brand-soft: #E5EDDF;
+  --cv-control-border: #858B7F;
+  --cv-tw-border: 90 5% 52%;
+  --cv-tw-muted: 42 24% 88%;
+  --background: 43 26% 95%;
+  --foreground: 120 5% 19%;
+  --card: 40 100% 99%;
+  --card-foreground: 120 5% 19%;
+  --popover: 40 100% 99%;
+  --popover-foreground: 120 5% 19%;
+  --primary: 129 19% 35%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 42 24% 88%;
+  --secondary-foreground: 120 5% 19%;
+  --muted: 42 24% 88%;
+  --muted-foreground: 120 4% 38%;
+  --accent: 94 28% 90%;
+  --accent-foreground: 129 19% 35%;
+  --destructive: 0 62% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: var(--cv-tw-border);
+  --input: var(--cv-tw-border);
+  --ring: 129 19% 35%;
+  --radius: .65rem;
+}
+
+:root[data-theme='dark'] {
+  --cv-bg: #1E211F;
+  --cv-surface: #282C29;
+  --cv-panel: #242724;
+  --cv-text: #F1F0EA;
+  --cv-muted: #BCC1B8;
+  --cv-border: #464D46;
+  --cv-sage: #8EA68A;
+  --cv-brand: #A8BFA0;
+  --cv-on-brand: #1D281D;
+  --cv-brand-soft: #343D34;
+  --cv-control-border: #7C8579;
+  --cv-tw-border: 105 5% 50%;
+  --cv-tw-muted: 120 8% 22%;
+  --background: 140 5% 12%;
+  --foreground: 51 20% 93%;
+  --card: 135 5% 16%;
+  --card-foreground: 51 20% 93%;
+  --popover: 135 5% 16%;
+  --popover-foreground: 51 20% 93%;
+  --primary: 105 20% 69%;
+  --primary-foreground: 120 16% 14%;
+  --secondary: 120 8% 22%;
+  --secondary-foreground: 51 20% 93%;
+  --muted: 120 8% 22%;
+  --muted-foreground: 93 7% 74%;
+  --accent: 120 8% 22%;
+  --accent-foreground: 105 20% 69%;
+  --destructive: 0 60% 65%;
+  --destructive-foreground: 160 30% 10%;
+  --border: 158 15% 29%;
+  --input: 158 15% 34%;
+  --ring: 105 20% 69%;
+}
+
+html,
+body {
+  background: var(--cv-bg);
+  color: var(--cv-text);
+}
+
+/* Shared application aliases consumed by the legacy CSS. */
+.app-shell {
+  --bg: var(--cv-bg);
+  --surface: var(--cv-surface);
+  --text: var(--cv-text);
+  --muted: var(--cv-muted);
+  --border: var(--cv-border);
+  --soft: var(--cv-brand-soft);
+  --brand: var(--cv-brand);
+  background: var(--bg);
+  color: var(--text);
+}
+
+html[data-theme='dark'] .app-shell,
+html[data-theme='light'] .app-shell {
+  --bg: var(--cv-bg); --surface: var(--cv-surface); --text: var(--cv-text);
+  --muted: var(--cv-muted); --border: var(--cv-border);
+  --soft: var(--cv-brand-soft); --brand: var(--cv-brand);
+}
+
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  --color-background-body: var(--cv-bg);
+  --color-background-surface: var(--cv-surface);
+  --color-background-card: var(--cv-surface);
+  --color-background-popover: var(--cv-surface);
+  --color-background-muted: var(--cv-brand-soft);
+  --color-text-primary: var(--cv-text);
+  --color-text-secondary: var(--cv-muted);
+  --color-text-disabled: var(--cv-muted);
+  --color-text-accent: var(--cv-brand);
+  --color-border-default: var(--cv-control-border);
+}
+
+/* Bridges for the isolated home and assistant feature themes. */
+.studio-home {
+  --sh-bg: var(--cv-bg);
+  --sh-surface: var(--cv-surface);
+  --sh-text: var(--cv-text);
+  --sh-muted: var(--cv-muted);
+  --sh-border: var(--cv-border);
+  --sh-soft: var(--cv-brand-soft);
+}
+
+.cv-ai {
+  --ai-ink: var(--cv-text);
+  --ai-muted: var(--cv-muted);
+  --ai-line: var(--cv-border);
+  --ai-accent: var(--cv-brand);
+}
+
+html[data-theme='dark'] .studio-home {
+  --sh-bg: var(--cv-bg);
+  --sh-surface: var(--cv-surface);
+  --sh-text: var(--cv-text);
+  --sh-muted: var(--cv-muted);
+  --sh-border: var(--cv-border);
+  --sh-soft: var(--cv-brand-soft);
+}
+
+html[data-theme='dark'] .cv-ai {
+  --ai-ink: var(--cv-text);
+  --ai-muted: var(--cv-muted);
+  --ai-line: var(--cv-border);
+  --ai-accent: var(--cv-brand);
+}
+
+.documents-page,
+.pdf-document-editor,
+.docx-document-editor,
+.pdf-preview-dialog,
+.mobile-preview-dialog,
+.pdf-mode-dialog,
+.pdf-compare-dialog,
+.template-preview-dialog {
+  background: var(--cv-bg);
+  color: var(--cv-text);
+}
+
+.document-project-card,
+.documents-empty,
+.pdf-editor-topbar,
+.pdf-pages-sidebar,
+.pdf-edit-toolbar,
+.pdf-properties-panel,
+.pdf-editor-bottom,
+.pdf-preview-dialog header,
+.mobile-preview-dialog header,
+.pdf-mode-dialog {
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  border-color: var(--cv-control-border);
+}
+
+.document-project-card span,
+.documents-heading p,
+.pdf-editor-topbar small,
+.pdf-preview-dialog p,
+.mobile-preview-dialog p,
+.pdf-mode-note {
+  color: var(--cv-muted);
+}
+
+.pdf-properties-panel :is(input, select, textarea),
+.pdf-edit-toolbar button,
+.pdf-pages-heading button,
+.pdf-thumb-actions button,
+.pdf-viewer-controls button {
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  border-color: var(--cv-control-border);
+}
+
+html[data-theme='dark'] :is(.pdf-canvas-scroll, .pdf-preview-dialog iframe) {
+  background: hsl(160 17% 11%);
+}
+
+.app-shell .topbar,
+.app-shell .editor-nav,
+.app-shell .editor-center,
+.app-shell .preview-top,
+.app-shell .preview-bottom,
+.app-shell .form-section,
+.app-shell .dynamic-card,
+.app-shell .optional-section,
+.app-shell .optional-head,
+.app-shell .library-card,
+.app-shell .template-tile {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.app-shell .brand-mark,
+.app-shell .section-icon,
+.app-shell .profile-photo,
+.app-shell .empty-icon {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.app-shell .button-primary,
+.app-shell .thumb-edit,
+.app-shell .template-check {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.app-shell .button-primary:hover,
+.app-shell .thumb-edit:hover {
+  background: hsl(var(--accent-foreground));
+}
+
+.app-shell .button-secondary,
+.app-shell .theme-toggle,
+.app-shell .preview-zoom {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.app-shell .button-secondary:hover,
+.app-shell .icon-btn:hover,
+.app-shell .editor-nav-item:hover,
+.app-shell .add-button:hover {
+  background: hsl(var(--secondary));
+  color: var(--text);
+}
+
+.app-shell .editor-nav-item.active {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.app-shell .field-input,
+.app-shell .skill-chipbox {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.app-shell :is(input, textarea)::placeholder {
+  color: var(--cv-muted);
+  opacity: 1;
+}
+
+.app-shell .field-label,
+.app-shell .crumb,
+.app-shell .crumb button {
+  color: hsl(var(--muted-foreground));
+}
+
+.app-shell .add-button {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  border-color: hsl(var(--primary));
+}
+
+.app-shell .tip-box,
+.app-shell .skill-chip,
+.app-shell .item-count {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.app-shell :is(button, a, input, textarea, select):focus-visible {
+  outline-color: hsl(var(--ring));
+}
+
+html[data-theme='dark'] .app-shell .template-art,
+html[data-theme='dark'] .app-shell .library-thumb,
+html[data-theme='dark'] .app-shell .preview-panel {
+  background: hsl(160 17% 11%);
+}
+
+html[data-theme='dark'] .app-shell .art-body,
+html[data-theme='dark'] .app-shell .art-side {
+  background: hsl(150 18% 92%);
+}
+
+/* Explicit chrome targets beat the older hard-coded purple rules in both modes.
+   Never scope these through document paragraphs, previews or editable HTML. */
+html[data-theme] .app-shell :is(.avatar-button,.nav-count,.section-icon,.empty-icon,.profile-photo,.item-count,.skill-chip) {
+  color:var(--cv-brand); background:var(--cv-brand-soft);
+}
+html[data-theme] .app-shell .brand-mark {
+  color:var(--cv-on-brand); background:var(--cv-brand); box-shadow:none;
+}
+html[data-theme] .app-shell :is(.brand b,.text-button,.eyebrow,.editor-intro>span,.documents-heading>div>span,.save-label,.saved-label,.template-preview-hint,.tip-box b,.skill-chip button) {
+  color:var(--cv-brand);
+}
+html[data-theme] .app-shell :is(.editor-nav-item,.field-help,.photo-row>.field-help,.check-label,.reorder-row span,.nav-section-label,.optional-head small) { color:var(--cv-muted); }
+html[data-theme] .app-shell .editor-nav-item.active { background:var(--cv-brand-soft); color:var(--cv-brand); }
+html[data-theme] .app-shell :is(.button-primary,.download-button,.thumb-edit,.template-check) {
+  background:var(--cv-brand); color:var(--cv-on-brand); box-shadow:none; border-color:var(--cv-brand);
+}
+html[data-theme] .app-shell :is(.button-primary,.download-button):hover { filter:brightness(.94); }
+html[data-theme] .app-shell :is(.button-secondary,.theme-toggle,.preview-zoom,.template-filters button,.custom-design-item button,.photo-button) {
+  background:var(--cv-surface); color:var(--cv-text); border-color:var(--cv-control-border);
+}
+html[data-theme] .app-shell :is(.button-secondary,.theme-toggle,.template-filters button):hover {
+  background:var(--cv-brand-soft); color:var(--cv-text);
+}
+html[data-theme] .app-shell :is(.template-filters .filter-active,.ai-toolbar-button.active,.template-copy em) {
+  color:var(--cv-brand); background:var(--cv-brand-soft); border-color:var(--cv-brand);
+}
+html[data-theme] .app-shell :is(.template-tile.selected,.template-tile:hover) { border-color:var(--cv-brand); box-shadow:0 0 0 2px var(--cv-brand-soft); }
+html[data-theme] .app-shell :is(.tip-box,.add-button,.empty-list) { background:var(--cv-brand-soft); color:var(--cv-brand); }
+html[data-theme] .app-shell :is(.field-input,.skill-chipbox) { background:var(--cv-surface); color:var(--cv-text); border-color:var(--cv-control-border); }
+html[data-theme] .app-shell .field-input:focus { border-color:var(--cv-brand); box-shadow:0 0 0 2px var(--cv-brand-soft); }
+html[data-theme] .app-shell .field-input option { background:var(--cv-surface); color:var(--cv-text); }
+html[data-theme] .app-shell :is(.editor-footer,.studio-canvas-toolbar,.studio-canvas-footer,.studio-assistant>header) { background:var(--cv-surface); color:var(--cv-text); }
+html[data-theme] .app-shell .studio-workspace { background:var(--cv-bg); }
+.studio-home .studio-template-index { color:var(--cv-muted); }
+
+/* Theme and portal tokens share values, not the legacy --border/--muted names.
+   StyleX component CSS is layered; these unlayered bridges override it without
+   replacing components or introducing runtime style injection. */
+html[data-theme] [data-astryx-theme] {
+  --color-background-body:var(--cv-bg);
+  --color-background-surface:var(--cv-surface);
+  --color-background-card:var(--cv-surface);
+  --color-text-primary:var(--cv-text);
+  --color-text-secondary:var(--cv-muted);
+  --color-accent:var(--cv-brand);
+  --color-text-on-accent:var(--cv-on-brand);
+  --color-border:var(--cv-control-border);
+}
+.app-shell .astryx-button[data-variant='primary'] { background:var(--cv-brand); color:var(--cv-on-brand); border-color:var(--cv-brand); }
+.app-shell .astryx-button[data-variant='primary']:hover { filter:brightness(.94); }
+.app-shell .astryx-button[data-variant='secondary']:not(.studio-primary) { background:var(--cv-surface); color:var(--cv-text); border:1px solid var(--cv-control-border); }
+html[data-theme] .app-shell .cv-ai {
+  --ai-ink:var(--cv-text); --ai-muted:var(--cv-muted); --ai-line:var(--cv-border); --ai-accent:var(--cv-brand);
+  color:var(--cv-text); background:var(--cv-surface);
+}
+html[data-theme] .app-shell .cv-ai .cv-ai__header { background:var(--cv-brand-soft); }
+html[data-theme] .app-shell .cv-ai .cv-ai__symbol { background:var(--cv-brand); color:var(--cv-on-brand); }
+html[data-theme] .app-shell .cv-ai :is(select,textarea) { background:var(--cv-surface); color:var(--cv-text); border-color:var(--cv-control-border); }
+html[data-theme] .app-shell .cv-ai .cv-ai__disclosure { background:var(--cv-bg); }
+html[data-theme] .app-shell .cv-ai summary { color:var(--cv-text); }
+html[data-theme] .app-shell :is(.studio-search,.studio-category select) { border-color:var(--cv-control-border); }
+@media(min-width:1600px) {
+  .studio-home { max-width:1440px; }
+  .library-page,.documents-page { max-width:1440px; margin-inline:auto; }
+}
+
+/* Calm editor surfaces. These selectors intentionally stop at the document
+   boundary: no font, color, filter or spacing overrides on the CV itself. */
+html[data-theme] .studio-workspace .section-editor-scroll {
+  background:var(--cv-panel); border-color:var(--cv-border);
+}
+html[data-theme] .studio-workspace .section-editor-inner { padding:26px 20px; }
+html[data-theme] .studio-workspace :is(.form-section,.dynamic-card,.optional-section) {
+  background:var(--cv-surface); border:1px solid var(--cv-border);
+  box-shadow:0 2px 8px rgb(47 52 47 / 3%); border-radius:12px;
+}
+html[data-theme] .studio-workspace .form-section { padding:22px 18px; margin-bottom:22px; }
+html[data-theme] .studio-workspace .editor-intro h1 { font-size:26px; line-height:1.25; font-weight:650; letter-spacing:-.7px; }
+html[data-theme] .studio-workspace .editor-intro p { font-size:14px; line-height:1.7; }
+html[data-theme] .studio-workspace .editor-intro>span { font-size:10px; letter-spacing:.12em; }
+html[data-theme] .studio-workspace .section-heading h3 { font-size:15px; font-weight:650; }
+html[data-theme] .studio-workspace .section-heading p { font-size:12px; line-height:1.6; }
+html[data-theme] .studio-workspace .field-label { font-size:12px; line-height:1.5; color:var(--cv-text); font-weight:600; margin-bottom:7px; }
+html[data-theme] .studio-workspace :is(.field-input,.skill-chipbox input) { font-size:14px; line-height:1.6; }
+html[data-theme] .studio-workspace .field-input { min-height:44px; padding:9px 12px; box-shadow:none; }
+html[data-theme] .studio-workspace textarea.field-input { min-height:120px; line-height:1.75; }
+html[data-theme] .studio-workspace :is(.field-help,.tip-box,.check-label) { font-size:12px; line-height:1.6; }
+html[data-theme] .studio-workspace .editor-toolbar { height:auto; background:var(--cv-surface); }
+html[data-theme] .studio-workspace .studio-paper-scroll {
+  background:var(--cv-bg); background-image:none; padding:32px;
+}
+html[data-theme] .studio-workspace .studio-paper-scroll>div {
+  box-shadow:0 2px 5px rgb(47 52 47 / 8%), 0 14px 38px rgb(47 52 47 / 12%);
+}
+html[data-theme] .studio-workspace :is(.studio-canvas-toolbar,.editor-nav) { background:var(--cv-surface); border-color:var(--cv-border); }
+html[data-theme] .studio-workspace .editor-nav-item { font-size:12px; font-weight:550; }
+html[data-theme] .studio-workspace .editor-nav-item.active { box-shadow:inset 0 -2px var(--cv-sage); }
+html[data-theme] .studio-workspace .studio-canvas-toolbar small { font-size:12px; color:var(--cv-muted); line-height:1.6; }
+html[data-theme] .studio-workspace :is(.studio-canvas-footer,.save-label) { font-size:12px; }
+html[data-theme] .studio-workspace .button-secondary { border-color:var(--cv-border); background:var(--cv-surface); }
+html[data-theme] .studio-workspace .button-secondary:hover { background:var(--cv-brand-soft); border-color:var(--cv-sage); }
+html[data-theme] .studio-workspace .studio-assistant { background:var(--cv-surface); border-color:var(--cv-border); }
+html[data-theme] .studio-workspace .cv-ai .cv-ai__header { background:var(--cv-panel); }
+html[data-theme] .studio-workspace .cv-ai .cv-ai__symbol { background:var(--cv-brand-soft); color:var(--cv-brand); box-shadow:none; }
+html[data-theme] .app-shell .button-primary { border-radius:9px; font-weight:600; }
+html[data-theme] .confirm-dialog { background:var(--cv-surface); color:var(--cv-text); border-color:var(--cv-border); }
+html[data-theme] .confirm-dialog p { color:var(--cv-muted); }
+/* Legacy hint uses !important; keep the override limited to this UI label. */
+html[data-theme] .app-shell .template-preview-hint { color:var(--cv-brand)!important; font-size:11px; }
+@media(max-width:600px) {
+  html[data-theme] .studio-workspace .section-editor-inner { padding:22px 14px; }
+  html[data-theme] .studio-workspace .form-section { padding:20px 16px; }
+}

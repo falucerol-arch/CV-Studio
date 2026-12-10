@@ -1,4 +1,12 @@
 export const uid = () => globalThis.crypto.randomUUID();
+/** Resolves the editor object-fit:cover crop in document units. */
+export function imageGeometry(box, asset) {
+  if(!box.crop)return {x:0,y:0,width:box.width,height:box.height};
+  const aw=Math.max(1,asset?.width||1), ah=Math.max(1,asset?.height||1);
+  const scale=Math.max(box.width/aw,box.height/ah), width=aw*scale, height=ah*scale;
+  const crop=box.crop||{}, x=Math.max(0,Math.min(100,Number(crop.x??50))), y=Math.max(0,Math.min(100,Number(crop.y??50)));
+  return {width,height,x:(box.width-width)*x/100,y:(box.height-height)*y/100};
+}
 export const SECTION_TYPES = {
   personal: 'Información personal', photo: 'Fotografía', summary: 'Perfil profesional',
   experience: 'Experiencia laboral', education: 'Formación académica', skills: 'Habilidades',
@@ -72,9 +80,10 @@ export function classifySections(project) {
   return project;
 }
 export function updateElement(project, id, { text, assetId, ...design }) {
+  const resetLines=['fontFamily','fontSize','bold','italic','color','lineHeight'].some(key=>Object.hasOwn(design,key));
   return {
     ...project,
-    content: { ...project.content, [id]: { ...project.content[id], ...(text!==undefined?{text}:{}), ...(assetId?{assetId}:{}) } },
+    content: { ...project.content, [id]: { ...project.content[id], ...(resetLines?{originalLines:undefined}:{}), ...(text!==undefined?{text}:{}), ...(assetId?{assetId}:{}) } },
     layout: { ...project.layout, elements: { ...project.layout.elements, [id]: { ...project.layout.elements[id], ...design } } },
   };
 }
@@ -129,7 +138,9 @@ export function layoutWarnings(project) {
   const result=[];
   for(const page of project.layout.pages)for(const id of page.elementIds){
     const b=project.layout.elements[id];
-    if(b.x<0||b.y<0||b.x+b.width>page.width+1||b.y+b.height>page.height+1)result.push('Hay elementos fuera de los límites de una página. Revisa sus posiciones antes de exportar.');
+    const angle=(b.rotation||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    const corners=[[0,0],[b.width,0],[0,b.height],[b.width,b.height]].map(([x,y])=>[b.x+c*x-s*y,b.y+s*x+c*y]);
+    if(corners.some(([x,y])=>x<-.5||y<-.5||x>page.width+.5||y>page.height+.5))result.push('Hay elementos fuera de los límites de una página. Revisa sus posiciones antes de exportar.');
   }
   return [...new Set(result)];
 }

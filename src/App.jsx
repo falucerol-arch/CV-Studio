@@ -8,6 +8,12 @@ import { AtsLayout,ChronologicalLayout,CreativeLayout,EditorialLayout,ExecutiveL
 import PdfActions from './components/PdfActions.jsx';
 import PreviewDialog from './components/PreviewDialog.jsx';
 import CanvaPanel from './components/CanvaPanel.jsx';
+import StudioHome from './components/StudioHome.jsx';
+import { applyAiChange } from './features/ai/applyChange.js';
+import { applyTheme, initialTheme, THEME_STORAGE_KEY } from './lib/theme.js';
+import { Theme } from '@astryxdesign/core/theme';
+import { neutralTheme } from '@astryxdesign/theme-neutral/built';
+const AiPanel=lazy(()=>import('./features/ai/AiPanel.jsx'));
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +59,7 @@ const TEMPLATES = [
 const blank = () => ({ id: crypto.randomUUID(), title:'Mi currículum', updated:new Date().toISOString(), template:'professional', customization:{color:'#34466d',font:'Arial'}, personal:{name:'',role:'',email:'',phone:'',address:'',location:'',linkedin:'',github:'',website:'',summary:'',photo:''}, experience:[], education:[], skills:{technical:[],soft:[],tools:[]}, certifications:[], badges:[], languages:[], projects:[], references:[], awards:[], volunteering:[], additional:'' });
 const validResume = value => { try { return Boolean(value && typeof value.id==='string' && value.personal && typeof value.personal==='object' && ['experience','education','certifications','languages','projects'].every(key=>Array.isArray(value[key])) && !validateJsonResume(toJsonResume(value)).length); } catch { return false; } };
 const validDesign = value => value && typeof value.id==='string' && typeof value.name==='string' && typeof value.template==='string' && !validateJsonResume({custom:{cvStudio:{customization:value.customization}}}).length;
-const storedDark = () => { try { return localStorage.getItem('cvstudio-dark')==='true'; } catch { return false; } };
+const storedDark = () => initialTheme()==='dark';
 const decodeRouteId = value => { try { return decodeURIComponent(value); } catch { return ''; } };
 const uid = () => crypto.randomUUID();
 const ROUTE_SECTIONS = ['personal','experience','education','skills','certifications','badges','languages','projects','optional','templates'];
@@ -249,9 +255,20 @@ export default function App() {
   const [initialRoute] = useState(readHashRoute);
   const [mobilePreview,setMobilePreview]=useState(false);
   const [importExisting,setImportExisting]=useState(false);
-  const [activeId,setActiveId]=useState(initialRoute.activeId), [activeDocumentId,setActiveDocumentId]=useState(initialRoute.documentId||null), [pendingPdfFile,setPendingPdfFile]=useState(null), [page,setPage]=useState(initialRoute.page), [dark,setDark]=useState(storedDark), [section,setSection]=useState(initialRoute.section), [mobileMenu,setMobileMenu]=useState(false), [toast,setToast]=useState(''), [pendingDelete,setPendingDelete]=useState(null), [previewZoom,setPreviewZoom]=useState(100), [previewZoomOpen,setPreviewZoomOpen]=useState(false), [comparisonPdf,setComparisonPdf]=useState(null);
+  const [formWidth,setFormWidth]=useState(360), [editLayout,setEditLayout]=useState(false);
+    const [activeId,setActiveId]=useState(initialRoute.activeId), [activeDocumentId,setActiveDocumentId]=useState(initialRoute.documentId||null), [pendingPdfFile,setPendingPdfFile]=useState(null), [page,setPage]=useState(initialRoute.page), [dark,setDark]=useState(storedDark), [section,setSection]=useState(initialRoute.section), [mobileMenu,setMobileMenu]=useState(false), [navCollapsed,setNavCollapsed]=useState(false), [toast,setToast]=useState(''), [pendingDelete,setPendingDelete]=useState(null), [previewZoom,setPreviewZoom]=useState(100), [previewZoomOpen,setPreviewZoomOpen]=useState(false), [comparisonPdf,setComparisonPdf]=useState(null), [rightPanel,setRightPanel]=useState('preview');
   const active=useMemo(()=>resumes.find(x=>x.id===activeId)||null,[resumes,activeId]);
-  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('cvstudio-dark',String(dark))}catch{}},[dark]);
+  useEffect(()=>{
+    if(page!=='editor'||rightPanel!=='ai'||!matchMedia('(max-width:1100px)').matches)return;
+    const frame=requestAnimationFrame(()=>document.querySelector('.studio-assistant')?.scrollIntoView({block:'start'}));
+    return()=>cancelAnimationFrame(frame);
+  },[page,rightPanel]);
+  useEffect(()=>{applyTheme(dark?'dark':'light');try{localStorage.setItem(THEME_STORAGE_KEY,String(dark))}catch{}},[dark]);
+  useEffect(()=>{
+    const syncTheme=event=>{if(event.key===THEME_STORAGE_KEY)setDark(initialTheme()==='dark')};
+    window.addEventListener('storage',syncTheme);
+    return()=>window.removeEventListener('storage',syncTheme);
+  },[]);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2600);return()=>clearTimeout(t)},[toast]);
   useEffect(()=>{
     const syncRoute=()=>{const route=readHashRoute();setPage(route.page);setActiveId(route.activeId);setActiveDocumentId(route.documentId||null);setSection(route.section)};
@@ -278,21 +295,32 @@ export default function App() {
   const deleteResume=id=>setPendingDelete(id);
   const confirmDelete=()=>{setResumes(old=>old.filter(x=>x.id!==pendingDelete));setPendingDelete(null);setToast('Currículum eliminado')};
   const duplicate=cv=>{const copy={...JSON.parse(JSON.stringify(cv)),id:uid(),title:`${cv.title} (copia)`,updated:new Date().toISOString()};setResumes(old=>[copy,...old]);setToast('Copia creada')};
-  const sections=[['personal','Datos personales',UserRound],['experience','Experiencia',BriefcaseBusiness],['education','Educación',GraduationCap],['skills','Habilidades',Sparkles],['certifications','Certificaciones',Award],['badges','Insignias',Award],['languages','Idiomas',Languages],['projects','Proyectos',FolderOpen],['optional','Secciones adicionales',Plus],['templates','Plantilla',LayoutTemplate]];
+   const sections=[['personal','Datos personales',UserRound],['experience','Experiencia',BriefcaseBusiness],['education','Educación',GraduationCap],['skills','Habilidades',Sparkles],['certifications','Certificaciones',Award],['badges','Insignias',Award],['languages','Idiomas',Languages],['projects','Proyectos',FolderOpen],['optional','Secciones adicionales',Plus],['templates','Plantilla',LayoutTemplate]];
+   const aiState=useRef();
+   aiState.current={resumes,activeId,section};
+   const applyAi=(text,context)=>{
+     const current=aiState.current;
+     const next=applyAiChange(current.resumes,current.activeId,current.section,text,context);
+     if(!next)return false;
+     aiState.current={...current,resumes:next};
+     setResumes(next);
+     return true;
+   };
+   applyAi.aiContractVersion=1;
 
-  return <div className="app-shell">
+  return <Theme theme={neutralTheme} mode={dark?'dark':'light'}><div className="app-shell">
     <button className="skip-link" onClick={()=>{const main=document.querySelector('main');if(main){main.tabIndex=-1;main.focus()}}}>Saltar al contenido</button>
     {(resumeStorageError||designStorageError)&&<div className="storage-error" role="alert">{resumeStorageError||designStorageError}</div>}
     <header className="topbar"><div className="topbar-inner"><button className="brand" onClick={()=>setPage('home')}><span className="brand-mark"><FileText size={19}/></span><span>CV <b>Studio</b></span></button><nav className="top-nav"><button className={page==='home'?'nav-active':''} onClick={()=>setPage('home')}>Inicio</button><button className={page==='library'?'nav-active':''} onClick={()=>setPage('library')}>Mis currículums <span className="nav-count">{resumes.length}</span></button><button className={page==='documents'||page==='pdf-editor'?'nav-active':''} onClick={()=>setPage('documents')}>Documentos</button></nav><div className="top-actions"><button className="theme-toggle" onClick={()=>setDark(x=>!x)} title={dark?'Activar modo claro':'Activar modo oscuro'}>{dark?<Sun size={17}/>:<Moon size={17}/>}<span>{dark?'Claro':'Oscuro'}</span></button><button className="avatar-button" onClick={()=>setPage('library')}>{initials(resumes[0]?.personal?.name||'CV')}</button></div></div></header>
-    {['home','library','documents'].includes(page)&&<section className="resume-import-entry"><div><h2>Importar y editar currículum existente</h2><p>Recupera textos, fotografías y distribución desde PDF, DOCX o DOC. Incluye OCR para escaneos.</p></div><button className="button-primary" onClick={()=>setImportExisting(true)}><Upload size={17}/> Importar currículum existente</button></section>}
+    {['library','documents'].includes(page)&&<section className="resume-import-entry"><div><h2>Importar y editar currículum existente</h2><p>Recupera textos, fotografías y distribución desde PDF, DOCX o DOC. Incluye OCR para escaneos.</p></div><button className="button-primary" onClick={()=>setImportExisting(true)}><Upload size={17}/> Importar currículum existente</button></section>}
     {importExisting&&<Suspense fallback={<div className="toast" role="status">Cargando importador…</div>}><ImportResumeDialog onClose={()=>setImportExisting(false)} onImported={project=>{setImportExisting(false);setActiveDocumentId(project.id);setPage('pdf-editor');setToast('Currículum reconstruido. Revisa los avisos de fidelidad.')}}/></Suspense>}
-    {page==='home'&&<Home resumes={resumes} onCreate={()=>newResume()} onMy={() => setPage('library')} onTemplate={newResume} onEdit={editResume} dark={dark} onToggleTheme={()=>setDark(x=>!x)}/>}
+    {page==='home'&&<StudioHome resumes={resumes} onCreate={()=>newResume()} onMy={() => setPage('library')} onTemplate={newResume} onEdit={editResume} onImport={()=>setImportExisting(true)} templates={TEMPLATES} TemplateTile={TemplateTile} ResumePreview={ResumePreview}/>}
     {page==='library'&&<Library resumes={resumes} onCreate={()=>newResume()} onEdit={editResume} onDelete={deleteResume} onDuplicate={duplicate} onBack={()=>setPage('home')}/>}{page==='documents'&&<Suspense fallback={<main className="documents-page">Cargando documentos…</main>}><DocumentLibrary onOpen={id=>{setActiveDocumentId(id);setPage('pdf-editor')}} onToast={setToast}/></Suspense>}{page==='pdf-editor'&&activeDocumentId&&<Suspense fallback={<main className="pdf-editor-loading">Abriendo documento…</main>}><DocumentEditorRouter projectId={activeDocumentId} onBack={()=>setPage('documents')} onToast={setToast}/></Suspense>}
     <AlertDialog open={Boolean(pendingDelete)} onOpenChange={open=>!open&&setPendingDelete(null)}>{pendingDelete&&<AlertDialogContent><div className="confirm-icon"><Trash2 size={21}/></div><AlertDialogTitle>¿Eliminar este currículum?</AlertDialogTitle><AlertDialogDescription>Esta acción no se puede deshacer. El currículum se quitará de tus documentos guardados.</AlertDialogDescription><div className="confirm-actions"><AlertDialogCancel asChild><Button variant="outline" className="button-secondary">Cancelar</Button></AlertDialogCancel><AlertDialogAction asChild><Button variant="destructive" className="button-danger" onClick={confirmDelete}><Trash2 size={15}/> Eliminar</Button></AlertDialogAction></div></AlertDialogContent>}</AlertDialog>
-    {page==='editor'&&active&&<div className="editor-layout">
-      <aside className={`editor-nav ${mobileMenu?'mobile-open':''}`}>
-        <div className="editor-nav-head"><button className="back-link" onClick={()=>setPage('library')}><ArrowLeft size={16}/> Mis currículums</button><IconButton title="Cerrar menú" className="mobile-close" onClick={()=>setMobileMenu(false)}><X size={17}/></IconButton></div>
-        <div className="editor-title"><small>EDITANDO</small><div>{active.personal.name||active.title}<Pencil size={13}/></div></div>
+     {page==='editor'&&active&&<div className={`editor-layout studio-workspace ${navCollapsed?'forms-collapsed':''} ${rightPanel==='ai'?'with-assistant':''}`} style={{'--editor-width':`${formWidth}px`}}>
+       <aside className={`editor-nav ${mobileMenu?'mobile-open':''}`}>
+         <div className="editor-nav-head"><button className="back-link" onClick={()=>setPage('library')}><ArrowLeft size={16}/> <span className="nav-label">Mis currículums</span></button><div className="nav-head-actions"><IconButton title={navCollapsed?'Expandir panel':'Plegar panel'} className="desktop-collapse" onClick={()=>setNavCollapsed(x=>!x)}><ChevronRight className={navCollapsed?'':'collapse-chevron'} size={17}/></IconButton><IconButton title="Cerrar menú" className="mobile-close" onClick={()=>setMobileMenu(false)}><X size={17}/></IconButton></div></div>
+         <div className="editor-title"><small>EDITANDO</small><div><span className="nav-label">{active.personal.name||active.title}</span><Pencil size={13}/></div></div>
         <div className="nav-section-label">CONTENIDO</div>
         {sections.map(([id,label,I])=><button key={id} aria-current={section===id?'step':undefined} onClick={()=>{setSection(id);setMobileMenu(false)}} className={`editor-nav-item ${section===id?'active':''}`}><I size={17}/><span>{label}</span>{id==='experience'&&active.experience.length>0&&<em>{active.experience.length}</em>}</button>)}
         <div className="editor-nav-bottom"><div className="autosave">{!resumeStorageError&&<span className="saved-dot"/>}{resumeStorageError?'Cambios sin guardar':'Guardado automáticamente'}</div><button className="help-link" onClick={()=>setToast('Completa tu perfil, ordena la experiencia reciente primero y usa “Ver PDF” antes de descargar.')}><CircleHelp size={15}/>Ayuda y consejos</button></div>
@@ -302,7 +330,7 @@ export default function App() {
         <IconButton title="Abrir navegación" className="mobile-menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={19}/></IconButton>
         <div className="crumb"><button onClick={()=>setPage('home')}>CV Studio</button><ChevronRight size={14}/><span>{sections.find(s=>s[0]===section)?.[1]}</span></div>
         <div className="toolbar-right">
-          <button className="button-secondary responsive-preview-button" onClick={()=>setMobilePreview(true)}><Eye size={15}/> Vista previa</button>
+           <button className="button-secondary responsive-preview-button" onClick={()=>setMobilePreview(true)}><Eye size={15}/> Vista previa</button><button aria-expanded={!navCollapsed} className="button-secondary" onClick={()=>setNavCollapsed(v=>!v)}><Pencil size={15}/>{navCollapsed?'Mostrar edición':'Plegar edición'}</button><button aria-expanded={rightPanel==='ai'} className={`button-secondary ai-toolbar-button ${rightPanel==='ai'?'active':''}`} onClick={()=>setRightPanel(v=>v==='ai'?'preview':'ai')}><Sparkles size={15}/> Asistente AI</button>
           <span className="save-label" role="status">{resumeStorageError?'Sin guardar':<><Check size={14}/> Guardado</>}</span>
           <label className="button-secondary json-button" title="Importar CV desde JSON Resume o PDF">
             <Upload size={14}/><span>Importar</span>
@@ -325,10 +353,24 @@ export default function App() {
       </div>
         <div className="section-editor-scroll"><div className="section-editor-inner"><ImportReviewPanel cv={active} onCompare={openPdfComparison}/><SectionEditor section={section} cv={active} setField={setField} setArray={setArray} update={update} onToast={setToast} onSection={setSection} customDesigns={customDesigns} onSaveCustomDesign={saveCustomDesign} onApplyCustomDesign={applyCustomDesign} onDeleteCustomDesign={id=>setCustomDesigns(items=>items.filter(item=>item.id!==id))}/></div></div>
         <div className="editor-footer"><button className="text-button" onClick={()=>setPage('library')}><ArrowLeft size={15}/> Salir al panel</button><Button className="button-primary" onClick={()=>{if(section==='templates')setSection('personal');else setSection(sections[Math.min(sections.findIndex(s=>s[0]===section)+1,sections.length-1)][0])}}>Siguiente sección <ArrowRight size={15}/></Button></div>
-      </main><aside className="preview-panel"><div className="preview-top"><div><strong>Vista previa</strong><span>Actualizada en tiempo real</span></div><div className="preview-zoom-wrap"><button className="preview-zoom" onClick={()=>setPreviewZoomOpen(x=>!x)} aria-expanded={previewZoomOpen} aria-label="Cambiar zoom de la vista previa"><Eye size={15}/><span>{previewZoom}%</span><ChevronDown className={previewZoomOpen?'rotated':''} size={13}/></button>{previewZoomOpen&&<div className="preview-zoom-popover"><label htmlFor="preview-zoom-range">Zoom de vista previa <b>{previewZoom}%</b></label><input id="preview-zoom-range" type="range" min="50" max="150" step="10" value={previewZoom} onChange={e=>setPreviewZoom(Number(e.target.value))}/><div><span>50%</span><span>150%</span></div></div>}</div></div><div className="preview-canvas"><ResumePreview cv={active} template={active.template} onLayoutChange={moveLayout} zoom={previewZoom}/></div><div className="preview-bottom"><div><span className="preview-status-dot"/>Vista previa en vivo</div><button onClick={()=>setSection('templates')}><Palette size={14}/> Cambiar diseño</button></div></aside></div>}
+        </main>
+        <section className="studio-canvas" aria-label="Lienzo del currículum">
+          <header className="studio-canvas-toolbar">
+            <div><strong>Tu documento</strong><small>{editLayout?'Edición de distribución':'Vista limpia · cambios en vivo'}</small></div>
+            <button className="button-secondary" aria-pressed={editLayout} onClick={()=>setEditLayout(v=>!v)}>{editLayout?'Vista limpia':'Editar distribución'}</button>
+            <label className="studio-zoom">Zoom <input aria-label="Zoom del documento" type="range" min="50" max="150" step="10" value={previewZoom} onChange={e=>setPreviewZoom(Number(e.target.value))}/><output>{previewZoom}%</output></label>
+          </header>
+          <div className="studio-paper-scroll">
+            {editLayout?<ResumePreview cv={active} template={active.template} onLayoutChange={moveLayout} zoom={previewZoom}/>:
+              <div style={{zoom:previewZoom/100}}><ResumePreview cv={active} template={active.template}/></div>}
+          </div>
+          <footer className="studio-canvas-footer"><span><ShieldCheck size={14}/> Tu archivo original no se sobrescribe</span><label>Ancho de edición <input aria-label="Ancho del panel de edición" type="range" min="300" max="520" step="20" value={formWidth} onChange={e=>setFormWidth(Number(e.target.value))}/></label></footer>
+        </section>
+        {rightPanel==='ai'&&<div className="studio-assistant"><header><span>ASISTENTE</span><button className="icon-btn" aria-label="Cerrar asistente" onClick={()=>setRightPanel('preview')}><X size={18}/></button></header><Suspense fallback={<p role="status">Cargando asistente…</p>}><AiPanel key={active.id} cv={active} section={section} onToast={setToast} onApply={applyAi}/></Suspense></div>}
+      </div>}
     {mobilePreview&&active&&<PreviewDialog onClose={()=>setMobilePreview(false)}><ResumePreview cv={active} template={active.template}/></PreviewDialog>}
     {pendingPdfFile&&<PdfImportModeDialog file={pendingPdfFile} onClose={()=>setPendingPdfFile(null)} onEditOriginal={editOriginalPdf} onConvertToCv={convertPdfToCv}/>}{comparisonPdf&&active?.sourcePdf&&<PdfComparisonDialog cv={active} reference={comparisonPdf} onClose={()=>setComparisonPdf(null)} onSection={setSection}/>}{toast&&<div className="toast" role="status" aria-live="polite">{toast}</div>}
-  </div>;
+  </div></Theme>;
 }
 
 function Home({resumes,onCreate,onMy,onTemplate,onEdit,dark,onToggleTheme}) { return <main className="home-page"><section className="hero"><div className="hero-copy"><Pill><FileText size={13}/> Creador de currículums</Pill><h1>Prepara un currículum<br/><span>claro y profesional.</span></h1><p>Organiza tu experiencia, elige un diseño y descarga tu CV en PDF. Tus cambios se guardan en este navegador.</p><div className="hero-actions"><Button className="button-primary hero-button" onClick={onCreate}>Crear mi CV <ArrowRight size={17}/></Button><button className="button-secondary hero-button" onClick={onMy}><FolderOpen size={17}/> Mis currículums</button></div><div className="hero-features"><span><Check size={14}/> Guardado automático</span><span><Check size={14}/> PDF y JSON Resume</span><span><Check size={14}/> Sin cuenta</span></div></div><div className="hero-art"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="floating-note note-one"><span className="note-icon purple"><LayoutTemplate size={16}/></span><span><b>Plantillas editables</b><small>Elige la que te convenga</small></span></div><div className="floating-note note-two"><span className="note-icon green"><ShieldCheck size={16}/></span><span><b>Diseño ATS disponible</b><small>Una columna y texto claro</small></span></div><div className="hero-resume-card"><div className="mock-resume"><div className="mock-top"><div className="mock-avatar"><UserRound size={17}/></div><div><b>Tu nombre aquí</b><small>Profesión o cargo</small></div></div><div className="mock-rule"/><div className="mock-columns"><div className="mock-main"><i/><i/><div className="mock-heading"/><i/><i/><i/><div className="mock-heading"/><i/><i/></div><div className="mock-sidebar"><div className="mock-heading"/><i/><i/><i/><i/><div className="mock-heading"/><i/><i/></div></div></div><span className="art-spark spark-a">✳</span><span className="art-spark spark-b">✦</span></div></div></section>

@@ -27,7 +27,7 @@ export async function convertWordToPdf(bytes, format, { executable = process.env
     try {
       await exec(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--nolockcheck', '--norestore', '--convert-to', 'pdf:writer_pdf_Export', '--outdir', output, source], {
         timeout: 45000, killSignal: 'SIGKILL', maxBuffer: 1024 * 1024, signal,
-        env: { ...process.env, HOME: directory }, cwd: directory,
+        env: { PATH: process.env.PATH || '/usr/bin:/bin', HOME: directory, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' }, cwd: directory,
       });
     } catch (error) {
       if (error.code === 'ENOENT') throw fail(503, 'Instala LibreOffice en el backend para importar DOC y DOCX.');

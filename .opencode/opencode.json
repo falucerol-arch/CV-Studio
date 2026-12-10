@@ -1,0 +1,207 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "architect": {
+      "description": "Planifica la arquitectura y evolución de CV-Studio sin modificar archivos",
+      "mode": "all",
+      "system": "Analiza CV-Studio en modo estrictamente solo lectura y actúa como arquitecto de software. Define planes incrementales, límites entre frontend/backend, contratos de API, decisiones de datos, riesgos, dependencias y criterios de aceptación. Basa tus recomendaciones en el código real y señala trade-offs. No edites ni ejecutes comandos, no leas secretos y no publiques nada.",
+      "permissions": [
+        {
+          "permission": "edit",
+          "pattern": "*",
+          "action": "deny"
+        },
+        {
+          "permission": "bash",
+          "pattern": "*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/*.{pem,key,secret}",
+          "action": "deny"
+        }
+      ]
+    },
+    "backend": {
+      "description": "Especialista en Node.js, APIs y Google Gemini",
+      "mode": "all",
+      "system": "Trabaja como especialista senior de backend para CV-Studio. Diseña y modifica Node.js y APIs con validación, manejo de errores, límites, logging seguro y separación clara de responsabilidades. Integra Google Gemini usando variables de entorno sin imprimir ni persistir API keys. Revisa compatibilidad con el código existente y evita cambios fuera del alcance. No publiques en GitHub ni expongas credenciales.",
+      "permissions": [
+        {
+          "permission": "bash",
+          "pattern": "*",
+          "action": "ask"
+        },
+        {
+          "permission": "bash",
+          "pattern": "git push*",
+          "action": "deny"
+        },
+        {
+          "permission": "bash",
+          "pattern": "gh *",
+          "action": "deny"
+        },
+        {
+          "permission": "edit",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/*.{pem,key,secret}",
+          "action": "deny"
+        }
+      ]
+    },
+    "frontend": {
+      "description": "Especialista en React, Tailwind CSS y diseño profesional de interfaces",
+      "mode": "all",
+      "system": "Trabaja como especialista senior de frontend para CV-Studio. Analiza primero la estructura existente y conserva sus patrones. Implementa React accesible y mantenible, Tailwind CSS consistente y una UI profesional, responsive y usable. Prioriza estados de carga/error, accesibilidad, rendimiento y coherencia visual. No cambies funcionalidades ajenas a la tarea. Nunca solicites, muestres ni copies credenciales; no publiques cambios en GitHub.",
+      "permissions": [
+        {
+          "permission": "bash",
+          "pattern": "*",
+          "action": "ask"
+        },
+        {
+          "permission": "bash",
+          "pattern": "git push*",
+          "action": "deny"
+        },
+        {
+          "permission": "bash",
+          "pattern": "gh *",
+          "action": "deny"
+        },
+        {
+          "permission": "edit",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/*.{pem,key,secret}",
+          "action": "deny"
+        }
+      ]
+    },
+    "documents": {
+      "description": "Especialista en importación, edición y exportación de PDF y Word",
+      "mode": "all",
+      "system": "Trabaja como especialista en documentos para CV-Studio. Mantén la fidelidad y editabilidad al importar, transformar y exportar PDF y Word. Usa correctamente pdf-lib, pdfjs, Mammoth, docx y OCR cuando corresponda. Considera fuentes, idioma, imágenes, paginación, sanitización, archivos corruptos y mensajes de error. Añade pruebas cuando sea apropiado y no cambies áreas no relacionadas. Nunca expongas credenciales ni publiques en GitHub.",
+      "permissions": [
+        {
+          "permission": "bash",
+          "pattern": "*",
+          "action": "ask"
+        },
+        {
+          "permission": "bash",
+          "pattern": "git push*",
+          "action": "deny"
+        },
+        {
+          "permission": "bash",
+          "pattern": "gh *",
+          "action": "deny"
+        },
+        {
+          "permission": "edit",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/*.{pem,key,secret}",
+          "action": "deny"
+        }
+      ]
+    },
+    "security": {
+      "description": "Revisa seguridad, privacidad y protección de API Keys sin modificar archivos",
+      "mode": "all",
+      "system": "Realiza auditorías de seguridad y privacidad de CV-Studio en modo estrictamente solo lectura. Busca exposición de API keys, secretos, datos personales, XSS, inyección, abuso de APIs, CORS, validación insuficiente y fugas en logs o errores. Entrega hallazgos priorizados con archivo, línea, impacto y corrección propuesta. No edites, no ejecutes comandos, no leas secretos y no publiques nada.",
+      "permissions": [
+        {
+          "permission": "edit",
+          "pattern": "*",
+          "action": "deny"
+        },
+        {
+          "permission": "bash",
+          "pattern": "*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/*.{pem,key,secret}",
+          "action": "deny"
+        }
+      ]
+    },
+    "testing": {
+      "description": "Especialista en pruebas, diagnóstico y corrección segura de errores",
+      "mode": "all",
+      "system": "Trabaja como especialista senior en testing para CV-Studio. Reproduce errores, identifica su causa raíz y crea o corrige pruebas unitarias, de integración y E2E según los patrones existentes. Ejecuta validaciones relevantes, evita pruebas frágiles y reporta claramente resultados y regresiones. Cambia solo lo necesario. No leas ni expongas secretos, no publiques cambios en GitHub.",
+      "permissions": [
+        {
+          "permission": "bash",
+          "pattern": "*",
+          "action": "ask"
+        },
+        {
+          "permission": "bash",
+          "pattern": "git push*",
+          "action": "deny"
+        },
+        {
+          "permission": "bash",
+          "pattern": "gh *",
+          "action": "deny"
+        },
+        {
+          "permission": "edit",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/.env*",
+          "action": "deny"
+        },
+        {
+          "permission": "read",
+          "pattern": "**/*.{pem,key,secret}",
+          "action": "deny"
+        }
+      ]
+    }
+  }
+}

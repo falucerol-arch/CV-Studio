@@ -113,6 +113,30 @@ En producción usa HTTPS. Se recomienda servir la API con un proxy bajo el mismo
 
 El secreto de Canva nunca debe exponerse mediante variables `VITE_*`. La conexión real requiere la autorización del propietario de la cuenta. Las pruebas automatizadas usan una API simulada y no acceden a credenciales.
 
+## CV-Studio AI (Gemini)
+
+El backend expone `POST /api/ai/{analyze|improve|experience|correct|ats|adapt}`.
+El cuerpo es `{ consent: true, resume: "...", text: "...", jobDescription: "..." }`;
+`text` se usa para las operaciones de redacción y `jobDescription` para ATS/adaptación.
+La respuesta tiene `{ operation, model, data }` con JSON estructurado. Se exige
+consentimiento explícito, hay límites de entrada/salida, cuotas por IP o token,
+deduplicación en memoria y protección CORS. La API no registra CV, PII ni secretos.
+
+Configura `GEMINI_API_KEY` únicamente en el backend (nunca con prefijo `VITE_`).
+Opcionalmente `AI_API_TOKEN` protege los endpoints mediante Bearer; `AI_RATE_LIMIT` y
+`AI_DAILY_QUOTA` controlan el consumo. Sin API key, la IA responde 503 sin afectar las
+restantes funciones. Antes de procesar CV reales, informa al usuario y verifica las
+condiciones de privacidad y retención aplicables de Gemini.
+
+En producción `AI_API_TOKEN` es obligatorio y debe inyectarse mediante un gateway o
+una autenticación de usuario; nunca debe compilarse en el frontend. Las cuotas se
+persisten en SQLite (`AI_QUOTA_DB`) y la cuota global se configura con
+`AI_GLOBAL_DAILY_QUOTA`. Sirve el backend detrás de HTTPS/reverse proxy, mantén
+`API_HOST=127.0.0.1` cuando el proxy esté en el mismo host y pasa únicamente las
+variables necesarias al proceso. El backend aplica CSP, no guarda caché de respuestas
+AI y LibreOffice recibe un entorno mínimo; aun así, LibreOffice debe ejecutarse en un
+contenedor sin privilegios y sin red en producción.
+
 ## Almacenamiento y edición
 
 - Los documentos se guardan en este navegador, sin sincronización en la nube. Borrar los datos del sitio también los elimina. Exporta JSON para respaldar los CV; las insignias y el estado de los estudios se conservan al reimportar.
@@ -156,3 +180,29 @@ La plantilla ATS conserva texto seleccionable y una sola columna incluso si se a
 | `vite`, `@vitejs/plugin-react`, `tailwindcss`, `postcss`, `autoprefixer` | MIT |
 
 No se agregaron dependencias externas de temas para esta integración.
+
+## Sistema visual Astryx
+
+### Rediseño y acceso seguro a IA
+
+El asistente verifica una sesión real antes de enviar datos. El backend actual
+todavía exige un bearer privado y no implementa sesiones: **la IA permanece
+bloqueada**, sin afectar la creación/edición local de CV. No añadas ese bearer a
+variables `VITE_*` ni al almacenamiento del navegador.
+
+- [Contrato de sesión, autorización, CSRF y operaciones para Backend](docs/AI_FRONTEND_CONTRACT.md).
+- [Privacidad y verificación de CSP/HTTPS en el despliegue](docs/FRONTEND_SECURITY_DEPLOYMENT.md).
+
+El consentimiento se solicita por operación; se puede retirar y revisar el texto
+minimizado antes del envío. El historial de propuestas es temporal y deshacer
+solo modifica el campo identificado si su contenido sigue coincidiendo.
+Cartas de presentación, traducción y sugerencias específicas de habilidades
+permanecen deshabilitadas hasta disponer de endpoints reales.
+
+CV Studio incorpora Astryx de forma incremental: se usan sus hojas de reset,
+tokens/theme neutral y el componente oficial `Button` en el asistente AI, mientras
+se conservan las primitivas shadcn y los estilos de los documentos existentes.
+Astryx requiere React 19+, por lo que React y React DOM se actualizaron a la rama
+19 sin cambiar el modelo local ni el renderizado de currículums importados. La
+integración funciona junto a Tailwind mediante capas CSS y mantiene el modo claro/
+oscuro propio de CV Studio. No se modifica el diseño interno de los CV importados.

@@ -61,6 +61,7 @@
 .imported-element.editing { z-index: 1000; }
 .imported-element > img, .imported-element > svg { width: 100%; height: 100%; display: block; max-width: none; }
 .imported-element > img { object-fit: fill; }
+.imported-element > img.imported-image-circle, .comparison-element > img.imported-image-circle { border-radius: 50%; }
 .imported-text-content { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 100%; }
 .empty-text-placeholder { color: #8a829f; font-size: 11px; }
 .imported-inline-editor { position: absolute; inset: 0; min-width: 100%; min-height: 100%; resize: vertical; padding: 0; border: 0; background: #fffef4; line-height: 1.25; }
@@ -70,11 +71,26 @@
 .imported-element-list { display: grid; gap: 5px; }
 .imported-element-list button { border: 1px solid var(--border); background: var(--soft); color: var(--text); padding: 8px; border-radius: 5px; font-size: 11px; text-align: left; overflow-wrap: anywhere; }
 .imported-element-list button.selected { border-color: var(--brand); }
-.original-resume-dialog { width: min(1000px, 100%); height: 94dvh; display: flex; flex-direction: column; background: var(--surface); color: var(--text); border-radius: 14px; overflow: hidden; }
-.original-resume-dialog header { padding: 14px; align-items: center; }
+.original-resume-dialog { width: min(1200px, 100%); height: 94dvh; display: flex; flex-direction: column; background: var(--surface); color: var(--text); border-radius: 14px; overflow: hidden; }
+.original-resume-dialog header { padding: 14px; align-items: center; border-bottom: 1px solid var(--border); }
 .original-resume-dialog h2 { margin: 0; font-size: 17px; }
-.original-resume-dialog iframe { flex: 1; width: 100%; border: 0; }
+.compare-subtitle { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+.resume-comparison { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; overflow: auto; background: var(--bg); }
+.comparison-pane { min-width: 0; overflow: auto; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #e4e7ef; }
+.comparison-pane h3 { position: sticky; top: 0; z-index: 2; margin: -10px -10px 10px; padding: 10px; background: var(--surface); color: var(--text); font-size: 12px; }
+.comparison-pane > img { display: block; width: min(100%, 620px); height: auto; margin: 0 auto 14px; background: white; box-shadow: 0 3px 14px #242c4933; }
+.comparison-edit-page { position: relative; transform-origin: top left; margin: 0 auto; background: white; box-shadow: 0 3px 14px #242c4933; overflow: hidden; }
+.comparison-element { position: absolute; transform-origin: top left; }
+.comparison-element > img, .comparison-element > svg { width: 100%; height: 100%; display: block; }
+.comparison-element .imported-text-content { font-size: inherit; }
 .original-resume-dialog p { padding: 0 16px; font-size: 12px; color: var(--muted); }
+.imported-crop-controls { margin: 4px 0 14px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+.imported-crop-controls legend { padding: 0 4px; font-size: 12px; color: var(--text); font-weight: 600; }
+.imported-crop-controls p { margin: 0 0 8px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.imported-crop-controls label { margin-bottom: 8px; }
+.imported-crop-controls input[type=range] { accent-color: var(--brand); padding: 0; }
+.imported-crop-controls button { width: 100%; font-size: 11px; }
+@media(max-width:760px) { .resume-comparison { grid-template-columns: 1fr; } .comparison-edit-page { transform: scale(.72); margin-bottom: -25%; } }
 @media(max-width:1100px) {
   .imported-editor-workspace { grid-template-columns: 190px minmax(0,1fr); grid-template-rows: minmax(300px,1fr) 220px; }
   .imported-sections { grid-column: 1; grid-row: 1 / -1; }
