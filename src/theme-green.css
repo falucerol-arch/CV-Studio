@@ -507,3 +507,58 @@ html[data-theme] .app-shell .template-preview-hint {
     padding: var(--cv-space-4);
   }
 }
+
+/* Screen-level visual contract. Keep these values on the canonical token layer
+ * so legacy component rules cannot silently reintroduce a second palette. */
+html[data-theme] .studio-home {
+  background: var(--cv-bg);
+  color: var(--cv-text);
+}
+
+html[data-theme] .studio-home .studio-hero {
+  background: var(--cv-hero-bg);
+  border-radius: var(--cv-radius-xl);
+  box-shadow: var(--cv-shadow-md);
+}
+
+html[data-theme] .studio-home .studio-hero-title {
+  font-family: var(--cv-font-display);
+  font-size: var(--cv-text-display);
+  line-height: var(--cv-leading-display);
+}
+
+html[data-theme] .studio-home :is(.studio-action-card, .studio-recent-card, .studio-empty-recent) {
+  background: var(--cv-surface);
+  border-color: var(--cv-border);
+  border-radius: var(--cv-radius-lg);
+  box-shadow: var(--cv-shadow-sm);
+}
+
+html[data-theme] .studio-home .studio-template-wrap .template-tile {
+  border-radius: var(--cv-radius-lg);
+  box-shadow: var(--cv-shadow-xs);
+}
+
+html[data-theme] .library-page {
+  background: var(--cv-bg);
+  color: var(--cv-text);
+}
+
+html[data-theme] .library-page .library-card {
+  border-radius: var(--cv-radius-lg);
+  box-shadow: var(--cv-shadow-sm);
+}
+
+html[data-theme] .library-page h1,
+html[data-theme] .library-page h2 {
+  font-family: var(--cv-font-display);
+}
+
+html[data-theme] .library-page h1 {
+  font-size: var(--cv-text-2xl);
+  line-height: var(--cv-leading-2xl);
+}
+
+html[data-theme] .studio-workspace .editor-center {
+  box-shadow: var(--cv-shadow-xs);
+}
