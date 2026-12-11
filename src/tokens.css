@@ -1,0 +1,221 @@
+/*
+ * CV Studio — Design System Tokens (application shell only).
+ * Keep resume-paper and imported-page document content independent.
+ */
+:root {
+  color-scheme: light;
+
+  /* Typography families & single typographic scale */
+  --cv-font-sans: 'DM Sans', 'Figtree', system-ui, -apple-system, sans-serif;
+  --cv-font-display: 'Manrope', 'DM Sans', 'Figtree', system-ui, sans-serif;
+  --cv-font-serif: Georgia, 'Times New Roman', serif;
+
+  --cv-text-xs: 0.75rem;      /* 12px */
+  --cv-text-sm: 0.875rem;     /* 14px */
+  --cv-text-base: 1rem;       /* 16px */
+  --cv-text-lg: 1.125rem;     /* 18px */
+  --cv-text-xl: 1.375rem;     /* 22px */
+  --cv-text-2xl: 1.75rem;     /* 28px */
+  --cv-text-display: clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
+
+  --cv-leading-xs: 1.4;
+  --cv-leading-sm: 1.5;
+  --cv-leading-base: 1.6;
+  --cv-leading-lg: 1.35;
+  --cv-leading-xl: 1.25;
+  --cv-leading-2xl: 1.2;
+  --cv-leading-display: 1.08;
+
+  /* Spacing scale */
+  --cv-space-1: 0.25rem;   /* 4px */
+  --cv-space-2: 0.5rem;    /* 8px */
+  --cv-space-3: 0.75rem;   /* 12px */
+  --cv-space-4: 1rem;      /* 16px */
+  --cv-space-5: 1.25rem;   /* 20px */
+  --cv-space-6: 1.5rem;    /* 24px */
+  --cv-space-8: 2rem;      /* 32px */
+  --cv-space-10: 2.5rem;   /* 40px */
+  --cv-space-12: 3rem;     /* 48px */
+
+  /* Radii scale */
+  --cv-radius-xs: 0.3125rem; /* 5px */
+  --cv-radius-sm: 0.5rem;    /* 8px */
+  --cv-radius-md: 0.65rem;   /* 10.4px */
+  --cv-radius-lg: 0.875rem;  /* 14px */
+  --cv-radius-xl: 1.25rem;   /* 20px */
+  --cv-radius-pill: 9999px;
+
+  /* Elevation / Shadows */
+  --cv-shadow-xs: 0 1px 2px rgb(31 36 31 / 0.05);
+  --cv-shadow-sm: 0 2px 8px rgb(31 36 31 / 0.06);
+  --cv-shadow-md: 0 8px 24px rgb(31 36 31 / 0.09);
+  --cv-shadow-lg: 0 20px 56px rgb(22 26 23 / 0.18);
+  --cv-shadow-paper: 0 2px 6px rgb(31 36 31 / 0.08), 0 14px 38px rgb(31 36 31 / 0.14);
+
+  /* Light theme palette — WCAG AA verified */
+  --cv-bg: #F5F3EE;
+  --cv-surface: #FFFDF9;
+  --cv-surface-elevated: #FFFFFF;
+  --cv-panel: #E7E2D8;
+  --cv-scrim: rgb(20 24 21 / 0.62);
+
+  --cv-text: #2F342F;
+  --cv-muted: #525952;
+
+  --cv-border: #D8D2C7;
+  --cv-border-strong: #B7B0A2;
+  --cv-control-border: #737A6E;
+
+  --cv-sage: #6F8F72;
+  --cv-brand: #3F6245;
+  --cv-brand-hover: #325037;
+  --cv-on-brand: #FFFFFF;
+  --cv-brand-soft: #E5EDDF;
+  --cv-focus: #325037;
+
+  /* Semantic state tokens */
+  --cv-success: #23613E;
+  --cv-success-soft: #E6F3EB;
+  --cv-success-border: #8BBC9C;
+  --cv-on-success: #FFFFFF;
+
+  --cv-error: #B42318;
+  --cv-error-hover: #911B12;
+  --cv-error-soft: #FCECEB;
+  --cv-error-border: #E5A49F;
+  --cv-on-error: #FFFFFF;
+
+  --cv-warning: #854D0E;
+  --cv-warning-soft: #FDF3DF;
+  --cv-warning-border: #DFBD78;
+  --cv-on-warning: #FFFFFF;
+
+  /* Editorial hero surface tokens */
+  --cv-hero-bg: #172824;
+  --cv-hero-surface: #203630;
+  --cv-hero-text: #F5F7EF;
+  --cv-hero-muted: #BFD0C6;
+  --cv-hero-accent: #B9F5D8;
+  --cv-hero-accent-hover: #D2FFE7;
+  --cv-hero-on-accent: #18382B;
+
+  /* Tailwind & shadcn HSL token bridge */
+  --cv-tw-border: 94 5% 46%;
+  --cv-tw-muted: 40 24% 88%;
+  --background: 43 26% 95%;
+  --foreground: 120 5% 19%;
+  --card: 40 100% 99%;
+  --card-foreground: 120 5% 19%;
+  --popover: 40 100% 99%;
+  --popover-foreground: 120 5% 19%;
+  --primary: 130 22% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 24% 88%;
+  --secondary-foreground: 120 5% 19%;
+  --muted: 40 24% 88%;
+  --muted-foreground: 120 4% 34%;
+  --accent: 94 28% 90%;
+  --accent-foreground: 130 22% 28%;
+  --destructive: 4 76% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 146 47% 26%;
+  --success-foreground: 0 0% 100%;
+  --warning: 32 81% 29%;
+  --warning-foreground: 0 0% 100%;
+  --border: var(--cv-tw-border);
+  --input: var(--cv-tw-border);
+  --ring: 130 23% 25%;
+  --radius: var(--cv-radius-md);
+
+  /* Shared shell aliases */
+  --bg: var(--cv-bg);
+  --surface: var(--cv-surface);
+  --text: var(--cv-text);
+  --muted: var(--cv-muted);
+  --soft: var(--cv-brand-soft);
+  --brand: var(--cv-brand);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --cv-bg: #1E211F;
+  --cv-surface: #282C29;
+  --cv-surface-elevated: #2F3430;
+  --cv-panel: #232724;
+  --cv-scrim: rgb(10 12 11 / 0.72);
+
+  --cv-text: #F1F0EA;
+  --cv-muted: #BCC1B8;
+
+  --cv-border: #444B44;
+  --cv-border-strong: #5B645B;
+  --cv-control-border: #7C8579;
+
+  --cv-sage: #8EA68A;
+  --cv-brand: #A8BFA0;
+  --cv-brand-hover: #BBD0B4;
+  --cv-on-brand: #1A241B;
+  --cv-brand-soft: #343D34;
+  --cv-focus: #C2D6BA;
+
+  --cv-success: #7CD49E;
+  --cv-success-soft: #1F3629;
+  --cv-success-border: #3F7052;
+  --cv-on-success: #112217;
+
+  --cv-error: #F5958E;
+  --cv-error-hover: #F9B2AD;
+  --cv-error-soft: #3E2323;
+  --cv-error-border: #8F4846;
+  --cv-on-error: #2A1111;
+
+  --cv-warning: #F2C672;
+  --cv-warning-soft: #3A2F1D;
+  --cv-warning-border: #82693B;
+  --cv-on-warning: #261B07;
+
+  --cv-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.25);
+  --cv-shadow-sm: 0 2px 10px rgb(0 0 0 / 0.30);
+  --cv-shadow-md: 0 8px 24px rgb(0 0 0 / 0.40);
+  --cv-shadow-lg: 0 20px 56px rgb(0 0 0 / 0.55);
+  --cv-shadow-paper: 0 4px 12px rgb(0 0 0 / 0.35), 0 18px 44px rgb(0 0 0 / 0.45);
+
+  --cv-tw-border: 105 5% 50%;
+  --cv-tw-muted: 120 8% 22%;
+  --background: 140 5% 12%;
+  --foreground: 51 20% 93%;
+  --card: 135 5% 16%;
+  --card-foreground: 51 20% 93%;
+  --popover: 135 5% 16%;
+  --popover-foreground: 51 20% 93%;
+  --primary: 105 20% 69%;
+  --primary-foreground: 128 16% 12%;
+  --secondary: 120 8% 22%;
+  --secondary-foreground: 51 20% 93%;
+  --muted: 120 8% 22%;
+  --muted-foreground: 93 7% 74%;
+  --accent: 120 8% 22%;
+  --accent-foreground: 105 20% 69%;
+  --destructive: 4 84% 76%;
+  --destructive-foreground: 0 42% 12%;
+  --success: 143 51% 66%;
+  --success-foreground: 141 33% 10%;
+  --warning: 39 83% 70%;
+  --warning-foreground: 38 69% 9%;
+  --border: 120 5% 28%;
+  --input: 105 5% 50%;
+  --ring: 103 23% 78%;
+}
+
+html {
+  accent-color: var(--cv-brand);
+}
+
+html,
+body {
+  background: var(--cv-bg);
+  color: var(--cv-text);
+  font-family: var(--cv-font-sans);
+  line-height: var(--cv-leading-base);
+}
