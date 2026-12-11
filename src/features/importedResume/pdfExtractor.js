@@ -7,7 +7,8 @@ import { loadProjectFonts } from './fonts.js';
 const identity=[1,0,0,1,0,0];
 const color = values => `#${Array.from(values).slice(0,3).map(value=>Math.round(value).toString(16).padStart(2,'0')).join('')}`;
 const point = (matrix,x,y) => Util.applyTransform([x,y],matrix);
-const fontFamily = name => /courier|mono/i.test(name)?'Courier New':/times|georgia|serif/i.test(name)&&!/sans/i.test(name)?'Times New Roman':'Arial';
+const cleanFontName = name => String(name||'').replace(/^[A-Z]{3,6}\+/i,'').trim();
+const fontFamily = name => /courier|mono/i.test(cleanFontName(name))?'Courier New':/times|georgia|serif/i.test(cleanFontName(name))&&!/sans/i.test(cleanFontName(name))?'Times New Roman':'Arial';
 const aborted = signal => { if(signal?.aborted)throw new DOMException('Importación cancelada.','AbortError'); };
 
 function pathData(ops, coordinates, matrix) {
@@ -111,7 +112,7 @@ function extractGraphics(page, operators, viewport, project, pageId) {
       if(path){
         const fill=[OPS.fill,OPS.eoFill,OPS.fillStroke,OPS.eoFillStroke,OPS.closeFillStroke,OPS.closeEOFillStroke].includes(op)?state.fill:null;
         const stroke=[OPS.stroke,OPS.closeStroke,OPS.fillStroke,OPS.eoFillStroke,OPS.closeFillStroke,OPS.closeEOFillStroke].includes(op)?state.stroke:null;
-        addElement(project,pageId,{type:'shape',path:path.d,viewBox:[path.x,path.y,path.width,path.height],fill,stroke},{x:path.x,y:path.y,width:path.width,height:path.height,strokeWidth:Math.max(.2,state.lineWidth*Math.hypot(state.matrix[0],state.matrix[1])),opacity:state.opacity,paintOrder});
+         addElement(project,pageId,{type:'shape',path:path.d,viewBox:[path.x,path.y,path.width,path.height],fill,stroke,decoration:path.width<30||path.height<30},{x:path.x,y:path.y,width:path.width,height:path.height,strokeWidth:Math.max(.2,state.lineWidth*Math.hypot(state.matrix[0],state.matrix[1])),opacity:state.opacity,paintOrder});
         if(state.clips.length)complex=true;
       }
       finishPath();
@@ -136,12 +137,13 @@ function textColors(runs) {
   };
 }
 
-function mergeRuns(items) {
+export function mergeRuns(items) {
   const result=[];
   for(const item of items){
     const previous=result.at(-1),gap=previous?item.box.x-(previous.box.x+previous.box.width):Infinity;
-    if(previous&&previous.paintOrder===item.paintOrder&&Math.abs(previous.box.y-item.box.y)<1.5&&Math.abs(previous.box.fontSize-item.box.fontSize)<.2&&previous.box.fontFamily===item.box.fontFamily&&previous.box.bold===item.box.bold&&previous.box.italic===item.box.italic&&previous.box.color===item.box.color&&Math.abs(item.box.rotation)<1&&gap>=-1&&gap<item.box.fontSize*.65){
-      previous.text+=(gap>item.box.fontSize*.15&&!/\s$/.test(previous.text)?' ':'')+item.text;
+    const superscript=previous&&item.box.fontSize<previous.box.fontSize*.8&&Math.abs(item.box.y-previous.box.y)<=previous.box.fontSize*.7&&gap>=-1&&gap<previous.box.fontSize;
+    if(previous&&previous.paintOrder===item.paintOrder&&(Math.abs(previous.box.y-item.box.y)<1.5||superscript)&&(superscript||Math.abs(previous.box.fontSize-item.box.fontSize)<.2)&&previous.box.fontFamily===item.box.fontFamily&&previous.box.bold===item.box.bold&&previous.box.italic===item.box.italic&&previous.box.color===item.box.color&&Math.abs(item.box.rotation)<1&&gap>=-1&&gap<item.box.fontSize*.8){
+      previous.text+=(superscript?'':(gap>item.box.fontSize*.2&&!/\s$/.test(previous.text)?' ':''))+item.text;
       previous.box.width=item.box.x+item.box.width-previous.box.x;
     } else result.push(item);
   }
@@ -191,7 +193,7 @@ export async function extractPdfLayout(bytes, project, { onProgress=()=>{}, sign
         const extracted=texts.map(item=>{
           const matrix=Util.transform(viewport.transform,item.transform),fontSize=Math.hypot(matrix[2],matrix[3]),angle=Math.atan2(matrix[1],matrix[0]);
           let font;try{font=page.commonObjs.get(item.fontName)}catch{}
-          const originalFont=font?.name||content.styles[item.fontName]?.fontFamily||'Arial';
+           const originalFont=cleanFontName(font?.name||content.styles[item.fontName]?.fontFamily||'Arial');
           const ascent=content.styles[item.fontName]?.ascent||.8;
           const metadata=getColor(item.str);
           return {text:item.str,paintOrder:metadata.paintOrder,box:{x:matrix[4]+Math.sin(angle)*fontSize*ascent,y:matrix[5]-Math.cos(angle)*fontSize*ascent,

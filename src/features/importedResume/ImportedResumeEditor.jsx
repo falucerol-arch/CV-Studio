@@ -143,7 +143,7 @@ export default function ImportedResumeEditor({projectId,onBack,onToast}) {
         <label>Tipo de nueva sección<select value={sectionType} onChange={event=>setSectionType(event.target.value)}>{Object.entries(SECTION_TYPES).filter(([key])=>key!=='photo').map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
         <button className="button-secondary" onClick={addGroup}><Plus size={15}/> Agregar sección</button>
         <h2>Elementos de la página</h2>
-        <div className="imported-element-list">{page.elementIds.map(id=><button key={id} className={selected===id?'selected':''} onClick={()=>select(id)}>{project.content[id].type==='text'?(project.content[id].text||'Texto vacío').slice(0,45):project.content[id].type==='image'?(project.content[id].decoration?'Fondo / icono':'Fotografía / imagen'):'Forma / línea'}</button>)}</div>
+         <div className="imported-element-list">{page.elementIds.map(id=><button key={id} className={selected===id?'selected':''} onClick={()=>select(id)}>{project.content[id].type==='text'?(project.content[id].text||'Texto vacío').slice(0,45):project.content[id].type==='image'?(project.content[id].decoration?'Decoración / icono':'Fotografía / imagen'):project.content[id].decoration?'Decoración / línea':'Forma decorativa'}</button>)}</div>
       </aside>
       <section className="imported-canvas-area">
         <div className="imported-canvas-toolbar">

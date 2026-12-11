@@ -28,12 +28,13 @@ function EditorialDocument() {
 
 export default function StudioHome({
   resumes = [], onCreate, onMy, onTemplate, onEdit, onImport,
-  templates = [], TemplateTile, ResumePreview,
+  templates = [], TemplateTile, ResumePreview, previewResume,
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [visibleCount, setVisibleCount] = useState(6);
   const [showAiInfo, setShowAiInfo] = useState(false);
+  const [showExample, setShowExample] = useState(true);
   const galleryRef = useRef(null);
   const id = useId();
   const categories = useMemo(() => [...new Set(templates.map(template => template.category).filter(Boolean))], [templates]);
@@ -137,11 +138,11 @@ export default function StudioHome({
           <label className="studio-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Buscar plantillas" placeholder="Buscar por nombre, estilo o categoría…" value={query} onChange={event => { setQuery(event.target.value); setVisibleCount(6); }} /></label>
           <label className="studio-category"><span>Estilo</span><select value={category} onChange={event => { setCategory(event.target.value); setVisibleCount(6); }}><option value="">Todos los estilos</option>{categories.map(item => <option value={item} key={item}>{item.charAt(0).toUpperCase() + item.slice(1)}</option>)}</select></label>
         </div>
-        <div className="studio-gallery-status"><span role="status" aria-live="polite">{filteredTemplates.length} {filteredTemplates.length === 1 ? 'plantilla disponible' : 'plantillas disponibles'}</span>{(query || category) && <Button label="Limpiar filtros" variant="ghost" size="sm" onClick={resetFilters} icon={<X size={13} />} />}</div>
+         <div className="studio-gallery-status"><span role="status" aria-live="polite">{filteredTemplates.length} {filteredTemplates.length === 1 ? 'plantilla disponible' : 'plantillas disponibles'}</span><div className="studio-gallery-status-actions">{previewResume&&<label className="sample-toggle"><input type="checkbox" checked={showExample} onChange={event=>setShowExample(event.target.checked)}/><span>{showExample?'Ver con ejemplo':'Ver con mis datos'}</span></label>}{(query || category) && <Button label="Limpiar filtros" variant="ghost" size="sm" onClick={resetFilters} icon={<X size={13} />} />}</div></div>
         {filteredTemplates.length ? <div className="studio-template-grid">{filteredTemplates.slice(0, visibleCount).map((template, index) => (
           <div className="studio-template-wrap" key={template.id}>
             <span className="studio-template-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            {TemplateTile ? <TemplateTile template={template} onClick={() => onTemplate(template.id)} /> : <Button label={template.name} onClick={() => onTemplate(template.id)} />}
+             {TemplateTile ? <TemplateTile template={template} cv={showExample?null:previewResume} onClick={() => onTemplate(template.id)} /> : <Button label={template.name} onClick={() => onTemplate(template.id)} />}
           </div>
         ))}</div> : <div className="studio-no-results"><Search size={28} /><Heading level={3}>{templates.length ? 'No encontramos ese estilo' : 'La colección está por llegar'}</Heading><p>{templates.length ? 'Prueba otro nombre o explora todos los diseños.' : 'Puedes empezar creando tu primer currículum.'}</p><Button label={templates.length ? 'Ver todas las plantillas' : 'Crear mi CV'} onClick={templates.length ? resetFilters : onCreate} /></div>}
         {visibleCount < filteredTemplates.length && <div className="studio-load-more"><Button label="Ver más plantillas" variant="secondary" onClick={() => setVisibleCount(count => count + 6)} endContent={<ArrowDown size={16} />} /><span>Mostrando {Math.min(visibleCount, filteredTemplates.length)} de {filteredTemplates.length}</span></div>}

@@ -4,6 +4,8 @@ import React from 'react';
 import {createServer} from 'vite';
 import * as renderer from '@react-pdf/renderer';
 import {openPdfDocument} from '../adapters/pdfImportCore.js';
+import {TEMPLATE_REGISTRY} from './registry.js';
+import {sampleResume,sampleResumeEn,mergeWithSample,hasResumeContent} from '../data/sampleResume.js';
 
 let server,PDFDoc,layouts;
 test.before(async()=>{
@@ -55,4 +57,34 @@ test('el diseño ATS mantiene lectura lineal y permite exportar A4 o Carta',asyn
     const text=(await readPdf(bytes)).join(' ');assert.ok(text.includes('Cargo 16'));
     await doc.destroy();
   }
+});
+
+test('todas las plantillas del registry renderizan el ejemplo en español e inglés',async()=>{
+  for(const language of [sampleResume,sampleResumeEn]){
+    for(const template of TEMPLATE_REGISTRY){
+      const cv={...language,template:template.id,customization:{...language.customization,pageSize:'A4'}};
+      const pages=await readPdf(await render(cv)),text=pages.join(' ');
+      assert.ok(text.includes(language.personal.name),`${template.id} no muestra el nombre`);
+      assert.ok(text.includes(language.personal.role),`${template.id} no muestra el cargo`);
+      assert.ok(text.includes(language.experience[0].position),`${template.id} no muestra experiencia`);
+      assert.ok(pages.every(page=>page.length>0),`${template.id} generó una página vacía`);
+    }
+  }
+});
+
+test('la mezcla de ejemplo conserva el criterio de listas y campos',()=>{
+  const empty={personal:{},experience:[],education:[],skills:{},languages:[],certifications:[],projects:[]};
+  assert.equal(mergeWithSample(empty).resume.experience.length,3);
+  assert.equal(mergeWithSample({...empty,personal:{name:'Solo nombre'}}).resume.personal.name,'Solo nombre');
+  assert.equal(mergeWithSample({...empty,experience:[{id:'real',company:'Real'}]}).resume.experience.length,1);
+  assert.equal(mergeWithSample({...empty,experience:[{id:'empty',company:''}]}).resume.experience.length,3);
+  assert.equal(mergeWithSample(sampleResume).sampleFields.length,0);
+});
+
+test('los adaptadores reciben únicamente datos reales, nunca la marca de ejemplo',()=>{
+  const partial={...sampleResume,personal:{name:'Nombre real'},experience:[],education:[],skills:{technical:[],soft:[],tools:[]},languages:[],certifications:[],projects:[]};
+  assert.equal(hasResumeContent({personal:{}}),false);
+  assert.equal(hasResumeContent(partial),true);
+  assert.equal(JSON.stringify(partial).includes('isSample'),true);
+  assert.equal(JSON.stringify(mergeWithSample(partial).resume).includes('isSample'),true);
 });

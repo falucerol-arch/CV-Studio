@@ -24,6 +24,10 @@ const patterns = {
   projects: /^(proyectos|projects|portfolio)$/i,
 };
 export const headingType = text => Object.entries(patterns).find(([, pattern]) => pattern.test(text.trim().replace(/[:：]\s*$/, '')))?.[0];
+export const normalizeSectionLabel = text => {
+  const value = String(text||'').trim().replace(/[:：]\s*$/, '');
+  return value ? value.charAt(0).toLocaleUpperCase('es') + value.slice(1) : value;
+};
 
 export function createImportedProject(name, format, sourceBytes) {
   return {
@@ -63,7 +67,7 @@ export function classifySections(project) {
         const kind = headingType(project.content[id].text);
         if (kind || !current) {
           const type=kind||continuation.get(column)?.type||'personal';
-          current = { id: uid(), type, label: kind ? project.content[id].text.trim() : SECTION_TYPES[type], elementIds: [] };
+          current = { id: uid(), type, label: kind ? normalizeSectionLabel(project.content[id].text) : SECTION_TYPES[type], elementIds: [] };
           sections.push(current);
         }
         current.elementIds.push(id);

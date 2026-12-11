@@ -141,6 +141,9 @@ contenedor sin privilegios y sin red en producción.
 
 - Los documentos se guardan en este navegador, sin sincronización en la nube. Borrar los datos del sitio también los elimina. Exporta JSON para respaldar los CV; las insignias y el estado de los estudios se conservan al reimportar.
 - Los errores de cuota o almacenamiento bloqueado se muestran explícitamente. Los datos locales corruptos se conservan sin sobrescribirlos.
+- En **Mis currículums** puedes exportar todos tus CV como una copia de seguridad JSON e importarla después. Los conflictos de ID se importan como copias nuevas, sin sobrescribir documentos existentes.
+- La biblioteca muestra un aviso de almacenamiento local y cada editor indica si está guardando, cuándo se guardó por última vez o si el navegador rechazó el guardado. También puedes duplicar cualquier CV desde su tarjeta.
+- En la sección **Plantilla** puedes elegir color de acento y tamaño de letra (pequeño, normal o grande); ambas opciones se guardan con el CV y se aplican a la vista previa y al PDF.
 - El HTML de Word se sanea antes de mostrarse, pegarse y guardar cambios. Su conversión a DOCX sigue siendo una reconstrucción de contenido: no conserva necesariamente todos los elementos complejos del original.
 - PDF original: las correcciones son capas visuales. Cubrir texto **no elimina el contenido interno** y no equivale a una redacción segura.
 - Importación de proyectos: PDF hasta 30 MB y DOCX hasta 15 MB. Los límites no garantizan que cualquier documento complejo pueda procesarse en un dispositivo con poca memoria.
@@ -160,9 +163,18 @@ La plantilla ATS conserva texto seleccionable y una sola columna incluso si se a
 - `src/adapters/`: JSON Resume, PDF, IndexedDB y cliente Canva.
 - `src/features/importedResume/`: modelo contenido/diseño, validación, extracción, OCR, editor y exportación del currículum importado.
 - `src/templates/`: registro de proveedores y diseños HTML/PDF.
+- `src/data/sampleResume.js`: CV de ejemplo en español e inglés y mezcla pura por campo para vistas previas.
 - `server/canvaServer.js`: API testeable; `server/index.js`: arranque del proceso.
 - `server/documentConversion.js`: conversión temporal Word; `server/apiServer.js`: composición de ambas APIs.
 - `e2e/`: pruebas de navegador sobre la compilación de producción.
+
+## Vista previa con datos de ejemplo
+
+Las miniaturas, el selector de plantillas y la vista previa del editor usan un CV de ejemplo completo cuando el usuario todavía no ha completado un campo. La mezcla es por campo: un texto propio no vacío reemplaza solo ese texto; una lista propia con al menos un elemento válido reemplaza toda la lista de ejemplo. Los elementos vacíos no cuentan como contenido.
+
+El ejemplo solo existe en vistas previas. Nunca se incorpora al CV guardado ni se envía a PDF, Word, JSON Resume, HTML o copias de seguridad. En el editor puede ocultarse con «Ocultar ejemplo».
+
+Para agregar un campo nuevo, añádelo al objeto español e inglés de `src/data/sampleResume.js`, marca los elementos de ejemplo con `isSample: true` y, si es una lista o un campo fuera de `personal`, incorpora su regla en `mergeWithSample`. Añade también un caso a `sampleResume.test.js`.
 
 ## Dependencias directas revisadas
 
